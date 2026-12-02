@@ -592,3 +592,9 @@ Open, in rough order:
 - **Across cuts**: intents that span several panels (each shot closer as tension rises) are not modelled; panels are
   only kept on one side of the line and apart by 30°.
 - Light and leading lines are not modelled.
+
+## License
+
+[Apache License 2.0](LICENSE), copyright 2026 Pengfei Wang: use, change and redistribute it, also commercially, keeping
+the notice; it includes a patent grant. Film frames and papers used in the research are not part of the repository
+and not covered.

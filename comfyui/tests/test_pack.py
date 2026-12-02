@@ -213,3 +213,8 @@ def test_regional_prompt_adds_one_masked_conditioning_per_region(pack, scene_exp
         rid = line.split(":", 1)[0]
         assert line == f"{rid}: {text}" and d["mask_strength"] == 0.8
         assert torch.equal(d["mask"][0], torch.from_numpy(s.mask(rid)))
+
+
+def test_the_pack_carries_the_repository_license(pack):
+    with open(os.path.join(REPO, "LICENSE"), "rb") as a, open(os.path.join(PACK, "LICENSE"), "rb") as b:
+        assert a.read() == b.read()

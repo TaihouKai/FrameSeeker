@@ -3,6 +3,8 @@ name = "comfyui-frameseeker"
 description = "FrameSeeker in ComfyUI: a story or a scene in, the planned shot out (depth, line art, OpenPose, a mask and words per person and thing, the camera), as outlets to wire to whatever model you use."
 version = "0.2.0"
 requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = ["numpy", "pillow"]
 
 [project.urls]

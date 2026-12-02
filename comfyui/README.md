@@ -113,3 +113,7 @@ calling the model again, and choosing another panel or camera of a run costs not
 
 From the repository, with Node 24 on PATH (or `FRAMESEEKER_BIN` set) and `numpy pillow pytest` (plus `torch` for the
 node tests): `python -m pytest comfyui/tests`.
+
+## License
+
+[Apache License 2.0](LICENSE), as the rest of FrameSeeker.
