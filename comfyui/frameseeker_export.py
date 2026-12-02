@@ -86,13 +86,18 @@ class Shot:
     def select(self, spec: str) -> list[dict]:
         """
         The regions a spec names, comma-separated: an id, `focus` (the shot's focus person), `kind:<kind>` (person,
-        structure, environment, line, volume, damage), `people` (= kind:person), `all`. Unknown names are an error;
-        a name that matches nothing visible (a person out of frame) gives nothing.
+        structure, environment, line, volume, damage), `people` (= kind:person), `all`; a name with a leading `-`
+        takes those out again (`all, -kind:environment`: everything but the set). Unknown names are an error; a name
+        that matches nothing visible (a person out of frame) gives nothing.
         """
         out: list[dict] = []
         ids = {r["id"] for r in self.entry["regions"]}
         known = ids | {p["id"] for p in self.entry["people"]}
         for part in [p.strip() for p in spec.split(",") if p.strip()]:
+            if part.startswith("-"):
+                gone = {r["id"] for r in self.select(part[1:])}
+                out = [r for r in out if r["id"] not in gone]
+                continue
             if part == "all":
                 picked = self.regions
             elif part == "people":

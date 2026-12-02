@@ -39,6 +39,9 @@ def test_select_names_regions_by_id_focus_kind_people_all(pack, scene_export):
     assert {r["id"] for r in s.select("people")} == {i for i, k in kinds.items() if k == "person"}
     assert {r["id"] for r in s.select("kind:environment")} == {i for i, k in kinds.items() if k == "environment"}
     assert len(s.select("all")) == len(s.regions)
+    # a leading - takes regions out again
+    assert {r["id"] for r in s.select("all, -kind:environment")} == {i for i, k in kinds.items() if k != "environment"}
+    assert [r["id"] for r in s.select("people, -focus")] == [i for i, k in kinds.items() if k == "person" and i != s.entry["focus"]]
     # duplicates collapse, order kept
     both = s.select("a, b, a")
     assert [r["id"] for r in both] == ["a", "b"]
@@ -128,8 +131,9 @@ def test_load_node_outlets(pack, scene_export):
     nodes = sub(pack, "nodes")
     out = nodes.FrameSeekerLoadExport().load(scene_export, 1, 1)
     assert len(out) == len(nodes.OUTPUTS) == len(nodes.OUTPUT_NAMES) == len(nodes.OUTPUT_TIPS)
-    shot, preview, depth, lineart, pose, hint, people, focus, kp, info, d = out
+    shot, preview, depth, lineart, pose, hint, people, focus, kp, info, d, width, height = out
     h, w = shot.height, shot.width
+    assert (width, height) == (w, h) and isinstance(width, int)
     for img in (preview, depth, lineart, pose, hint):
         assert tuple(img.shape) == (1, h, w, 3)
     for mk in (people, focus):
@@ -165,3 +169,47 @@ def test_shot_node_runs_the_pipeline_once_per_input(pack, tmp_path, monkeypatch)
         node.run(scene, 3, 2, 1, 1, panels=2)
     with pytest.raises(ValueError, match="not valid JSON"):
         node.run("{ nope", 1, 1, 1, 1)
+
+
+# --- the regional prompt ------------------------------------------------------------------------------------------
+
+def test_region_texts_template_and_own_texts(pack, scene_export):
+    pytest.importorskip("torch")
+    nodes = sub(pack, "nodes")
+    s = sub(pack, "frameseeker_export").load_shot(scene_export)
+    words = {r["id"]: r["words"] for r in s.regions}
+    got = dict((r["id"], t) for r, t in nodes.region_texts(s, "people", "{words}", ""))
+    assert got == {i: ", ".join(w) for i, w in words.items() if i in ("a", "b")}
+    got = dict((r["id"], t) for r, t in nodes.region_texts(s, "people", "1person, {words}", "b: a tall girl in a blazer, {words}\n# a comment\n", " "))
+    assert got["a"] == "1person, " + " ".join(words["a"]) and got["b"] == "a tall girl in a blazer, " + " ".join(words["b"])
+    # a set part with no own words and an empty template is left out rather than encoded empty
+    assert nodes.region_texts(s, "kind:environment", "", "") == []
+    with pytest.raises(ValueError, match="no region 'zed'"):
+        nodes.region_texts(s, "people", "{words}", "zed: hello")
+    with pytest.raises(ValueError, match="not `id: text`"):
+        nodes.region_texts(s, "people", "{words}", "just words")
+
+
+def test_regional_prompt_adds_one_masked_conditioning_per_region(pack, scene_export, monkeypatch):
+    torch = pytest.importorskip("torch")
+    import sys
+    import types
+    nodes = sub(pack, "nodes")
+    s = sub(pack, "frameseeker_export").load_shot(scene_export)
+
+    class Clip:  # stands in for a CLIP model: the text itself is the "embedding"
+        def tokenize(self, text): return text
+        def encode_from_tokens_scheduled(self, tokens): return [[tokens, {}]]
+
+    fake = types.ModuleType("nodes")  # ComfyUI's own nodes, as they behave
+    fake.CLIPTextEncode = type("E", (), {"encode": lambda self, clip, text: (clip.encode_from_tokens_scheduled(clip.tokenize(text)),)})
+    fake.ConditioningSetMask = type("M", (), {"append": lambda self, c, mask, area, strength: ([[t, {**d, "mask": mask, "set_area_to_bounds": area != "default", "mask_strength": strength}] for t, d in c],)})
+    fake.ConditioningCombine = type("C", (), {"combine": lambda self, a, b: (a + b,)})
+    monkeypatch.setitem(sys.modules, "nodes", fake)
+    base = [["the whole picture", {}]]
+    cond, prompts = nodes.FrameSeekerRegionalPrompt().build(Clip(), base, s, "people", "{words}", "", 0.8, "default")
+    assert cond[0] == base[0] and len(cond) == 1 + 2
+    for (text, d), line in zip(cond[1:], prompts.splitlines()):
+        rid = line.split(":", 1)[0]
+        assert line == f"{rid}: {text}" and d["mask_strength"] == 0.8
+        assert torch.equal(d["mask"][0], torch.from_numpy(s.mask(rid)))

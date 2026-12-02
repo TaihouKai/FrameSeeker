@@ -5,7 +5,8 @@
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTS = [("shot", "FRAMESEEKER_SHOT"), ("preview", "IMAGE"), ("depth", "IMAGE"), ("lineart", "IMAGE"), ("pose", "IMAGE"), ("hint", "IMAGE"),
-        ("people_mask", "MASK"), ("focus_mask", "MASK"), ("pose_keypoint", "POSE_KEYPOINT"), ("info", "STRING"), ("export_dir", "STRING")]
+        ("people_mask", "MASK"), ("focus_mask", "MASK"), ("pose_keypoint", "POSE_KEYPOINT"), ("info", "STRING"), ("export_dir", "STRING"),
+        ("width", "INT"), ("height", "INT")]
 
 def build(first_type, first_title, first_widgets, first_inputs, note):
     nodes, links = [], []

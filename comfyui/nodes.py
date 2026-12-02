@@ -3,6 +3,7 @@
 FrameSeeker Shot           a story / scene / storyboard in → runs the frameseeker binary → the shot's outlets
 Load FrameSeeker Export    an export folder made by the binary (or by `npm run frameseeker`) → the same outlets
 FrameSeeker Regions        one or more people / things of a shot → their mask and the scene's words for them
+FrameSeeker Regional Prompt  your prompt + each person / thing's own text inside its own mask, as one conditioning
 """
 from __future__ import annotations
 
@@ -31,8 +32,8 @@ except ImportError:  # tests
 CATEGORY = "FrameSeeker"
 SHOT_TYPE = "FRAMESEEKER_SHOT"
 
-OUTPUTS = (SHOT_TYPE, "IMAGE", "IMAGE", "IMAGE", "IMAGE", "IMAGE", "MASK", "MASK", "POSE_KEYPOINT", "STRING", "STRING")
-OUTPUT_NAMES = ("shot", "preview", "depth", "lineart", "pose", "hint", "people_mask", "focus_mask", "pose_keypoint", "info", "export_dir")
+OUTPUTS = (SHOT_TYPE, "IMAGE", "IMAGE", "IMAGE", "IMAGE", "IMAGE", "MASK", "MASK", "POSE_KEYPOINT", "STRING", "STRING", "INT", "INT")
+OUTPUT_NAMES = ("shot", "preview", "depth", "lineart", "pose", "hint", "people_mask", "focus_mask", "pose_keypoint", "info", "export_dir", "width", "height")
 OUTPUT_TIPS = (
     "the shot, for FrameSeeker Regions",
     "gray-box view of the shot (people in colours)",
@@ -45,6 +46,8 @@ OUTPUT_TIPS = (
     "the planned joints as OpenPose JSON (pixels), for pose editors",
     "the shot as JSON: camera, score terms, regions with boxes and words, people, the scene's place and time",
     "the export folder",
+    "the shot's width in pixels: wire it to your empty latent so the picture has the maps' shape",
+    "the shot's height in pixels",
 )
 
 
@@ -61,7 +64,7 @@ def _outlets(s: Shot) -> tuple:
         s,
         _image(s.image("preview")), _image(s.image("depth")), _image(s.image("lineart")), _image(s.image("pose")), _image(s.image("hint")),
         _image(s.union(people)), _image(s.union(focus)),
-        s.pose_keypoints(), json.dumps(info, ensure_ascii=False, indent=1), s.export_dir,
+        s.pose_keypoints(), json.dumps(info, ensure_ascii=False, indent=1), s.export_dir, s.width, s.height,
     )
 
 
@@ -183,13 +186,95 @@ class FrameSeekerRegions:
         return (_image(shot.union(regions)), ", ".join(words), ", ".join(r["id"] for r in regions))
 
 
+def _overrides(text: str) -> dict[str, str]:
+    """`id: text` per line (blank lines and lines starting with # ignored); a later line for the same id wins."""
+    out: dict[str, str] = {}
+    for n, line in enumerate(text.splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if ":" not in line:
+            raise ValueError(f"FrameSeeker Regional Prompt: texts line {n} {line!r} is not `id: text`")
+        rid, t = line.split(":", 1)
+        out[rid.strip()] = t.strip()
+    return out
+
+
+def region_texts(shot: Shot, select: str, template: str, texts: str, separator: str = ", ") -> list[tuple[dict, str]]:
+    """
+    Each selected region and the text it gets: its line in `texts` if there is one, else `template`; in both,
+    {words} is the scene's words for it (joined by `separator`), {id} its id, {kind} its kind. A region whose text
+    comes out empty is left out (a set part with no words, say).
+    """
+    own = _overrides(texts)
+    known = {r["id"] for r in shot.regions} | {p["id"] for p in shot.entry["people"]}
+    unknown = [k for k in own if k not in known]
+    if unknown:
+        raise ValueError(f"FrameSeeker Regional Prompt: no region {', '.join(map(repr, unknown))} in this shot (ids: {', '.join(sorted(known))})")
+    out = []
+    for r in shot.select(select):
+        t = own.get(r["id"], template)
+        t = t.replace("{words}", separator.join(r.get("words", []))).replace("{id}", r["id"]).replace("{kind}", r["kind"]).strip(" ,")
+        if t:
+            out.append((r, t))
+    return out
+
+
+class FrameSeekerRegionalPrompt:
+    DESCRIPTION = ("Your prompt for the whole picture, plus each person or thing's own text inside its own mask, as one "
+                   "conditioning for your sampler: so one person's hair or clothes do not drift onto another. By default "
+                   "each region's text is the scene's words for it; `template` shapes it ({words}, {id}, {kind}) and "
+                   "`texts` replaces it per region (`id: text` lines, e.g. sentences for a model that reads sentences). "
+                   "Uses ComfyUI's own text encoding and masked conditioning.")
+    CATEGORY = CATEGORY
+    FUNCTION = "build"
+    RETURN_TYPES = ("CONDITIONING", "STRING")
+    RETURN_NAMES = ("conditioning", "prompts")
+    OUTPUT_TOOLTIPS = ("your conditioning with every region's own added: wire it to the sampler's positive",
+                       "what each region was given, one `id: text` line each, to check")
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "clip": ("CLIP",),
+                "conditioning": ("CONDITIONING", {"tooltip": "your positive prompt for the whole picture"}),
+                "shot": (SHOT_TYPE,),
+                "select": ("STRING", {"default": "all, -kind:environment", "tooltip": "which regions get their own text: ids, focus, people, all, kind:<kind>; a leading - takes some out"}),
+                "template": ("STRING", {"default": "{words}", "multiline": True, "tooltip": "each region's text: {words} = the scene's words for it, {id}, {kind}"}),
+                "texts": ("STRING", {"default": "", "multiline": True, "tooltip": "your own text for some regions, one `id: text` per line ({words} works here too); these win over the template"}),
+                "strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 10.0, "step": 0.01, "tooltip": "how strongly each region's text holds inside its mask"}),
+                "set_cond_area": (["default", "mask bounds"], {"tooltip": "as ComfyUI's Conditioning (Set Mask)"}),
+            },
+            "optional": {
+                "separator": ("STRING", {"default": ", ", "tooltip": "between the scene's words in {words}"}),
+            },
+        }
+
+    def build(self, clip, conditioning, shot: Shot, select, template, texts, strength, set_cond_area, separator=", "):
+        import nodes as comfy_nodes  # ComfyUI's own nodes module
+
+        encode = comfy_nodes.CLIPTextEncode().encode
+        set_mask = comfy_nodes.ConditioningSetMask().append
+        combine = comfy_nodes.ConditioningCombine().combine
+        out, lines = conditioning, []
+        for r, text in region_texts(shot, select, template, texts, separator):
+            (c,) = encode(clip, text)
+            (c,) = set_mask(c, _image(shot.mask(r["id"])), set_cond_area, strength)
+            (out,) = combine(out, c)
+            lines.append(f"{r['id']}: {text}")
+        return (out, "\n".join(lines))
+
+
 NODE_CLASS_MAPPINGS = {
     "FrameSeekerShot": FrameSeekerShot,
     "FrameSeekerLoadExport": FrameSeekerLoadExport,
     "FrameSeekerRegions": FrameSeekerRegions,
+    "FrameSeekerRegionalPrompt": FrameSeekerRegionalPrompt,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "FrameSeekerShot": "FrameSeeker Shot",
     "FrameSeekerLoadExport": "Load FrameSeeker Export",
     "FrameSeekerRegions": "FrameSeeker Regions",
+    "FrameSeekerRegionalPrompt": "FrameSeeker Regional Prompt",
 }

@@ -101,6 +101,18 @@
      "type": "STRING",
      "links": [],
      "slot_index": 10
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [],
+     "slot_index": 11
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [],
+     "slot_index": 12
     }
    ],
    "properties": {

@@ -22,7 +22,12 @@ FrameSeeker Export** needs no binary.
 |---|---|---|
 | **FrameSeeker Shot** | a story (plain text), a scene JSON or a storyboard JSON; seed, cameras per panel, which panel and camera to output; for a story, how many panels; optionally an intent JSON | the outlets below |
 | **Load FrameSeeker Export** | an export folder (the one holding `frameseeker.json`), which panel and camera | the same outlets |
-| **FrameSeeker Regions** | a shot, and which regions: ids, `focus`, `people`, `all`, `kind:<person \| structure \| environment \| line \| volume \| damage>`, comma-separated | their mask, their words, their ids |
+| **FrameSeeker Regions** | a shot, and which regions (below) | their mask, their words, their ids |
+| **FrameSeeker Regional Prompt** | your CLIP and your positive conditioning, a shot, which regions, how each region's text is written | your conditioning with each region's own text added inside its own mask; the text each region got |
+
+Which regions, wherever a node asks: ids, `focus` (the person the shot is about), `people`, `all`,
+`kind:<person | structure | environment | line | volume | damage>`, comma-separated; a leading `-` takes some out
+again (`all, -kind:environment` = everyone and everything but the set).
 
 Outlets of both main nodes:
 
@@ -38,9 +43,58 @@ Outlets of both main nodes:
 | `pose_keypoint` | POSE_KEYPOINT | the planned joints as OpenPose JSON, in pixels |
 | `info` | STRING | the shot as JSON: camera, scores, regions with boxes and words, people, place and time |
 | `export_dir` | STRING | where the export is |
+| `width`, `height` | INT | the shot's size: wire them to your empty latent so the picture has the maps' shape |
 
 All images of a shot have the same size (1216 × 832 or 832 × 1216). The export format is described in
 [docs/EXPORT.md](../docs/EXPORT.md).
+
+## Into a text-to-image workflow you already have
+
+Nothing of yours is replaced. Grey: a usual text-to-image workflow. Blue: what FrameSeeker adds.
+
+```mermaid
+flowchart LR
+  ckpt["Load Checkpoint"] --> model(("model"))
+  ckpt --> clip(("clip"))
+  clip --> pos["CLIP Text Encode<br/>(your prompt)"]
+  clip --> neg["CLIP Text Encode<br/>(negative)"]
+  fs["FrameSeeker Shot"]:::fs --> rp["FrameSeeker Regional Prompt"]:::fs
+  pos --> rp
+  clip --> rp
+  rp --> cn["Apply ControlNet"]:::fs
+  neg --> cn
+  cnl["Load ControlNet Model<br/>(depth or OpenPose, for your model)"]:::fs --> cn
+  fs -- "depth / pose" --> cn
+  fs -- "width, height" --> latent["Empty Latent Image"]
+  cn --> ks["KSampler"]
+  model --> ks
+  latent --> ks
+  ks --> dec["VAE Decode"] --> save["Save Image"]
+  classDef default fill:#eee,stroke:#999,color:#333;
+  classDef fs fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
+```
+
+1. **The least: the camera.** `depth` or `pose` → *Apply ControlNet* between your prompts and your sampler, with a
+   ControlNet made for your model (SD 1.5, SDXL, Flux and others have depth and OpenPose ones). `width` and `height`
+   → your *Empty Latent Image* (right-click it, convert the two widgets to inputs if your ComfyUI does not show
+   them as sockets), so the picture has the maps' shape.
+2. **Who is who.** *FrameSeeker Regional Prompt* between your positive prompt and the ControlNet: your prompt still
+   covers the whole picture, and each person and thing also gets its own text inside its own mask, so one
+   person's hair or clothes do not drift onto another.
+3. **Anything else** is yours to wire: `preview` for img2img, `lineart` to a line ControlNet, `hint` for effects, the
+   masks for inpainting, `pose_keypoint` to a pose editor.
+
+**Each region's text is yours to shape.** By default a region gets the scene's words for it, as the scene wrote
+them (the examples use image-board tags, which suit anime models). Three ways to change that, from light to full:
+
+- `template`: how every selected region's text is written, with `{words}` (the scene's words, joined by
+  `separator`), `{id}` and `{kind}`; e.g. `masterpiece, {words}`, or `{words}` with separator `" and "`.
+- `texts`: your own text for some regions, one `id: text` per line (`{words}` works there too), e.g. sentences for
+  a model that reads sentences: `a: a short boy in a dark school uniform, smiling`. These win over the template.
+- Wire anything that makes text (another node, a language model) into `texts` or `template`; or skip this node and
+  build your own from *FrameSeeker Regions* (mask and words per region) and ComfyUI's *Conditioning (Set Mask)*.
+
+The `prompts` outlet shows what each region was given.
 
 ## Examples
 
