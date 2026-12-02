@@ -1,6 +1,6 @@
 {
   "name": "frameseeker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Story moment -> gray-box 3D scene -> composition-scored camera search -> structure maps for ControlNet",
@@ -12,7 +12,8 @@
     "refs:select": "node src/cli/refs-select.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "gallery": "node src/cli/gallery.ts"
+    "gallery": "node src/cli/gallery.ts",
+    "build:bin": "node scripts/build-bin.ts"
   },
   "engines": {
     "node": ">=24"

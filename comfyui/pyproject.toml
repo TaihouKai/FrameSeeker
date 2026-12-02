@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-frameseeker"
+description = "FrameSeeker in ComfyUI: a story or a scene in, the planned shot out (depth, line art, OpenPose, a mask and words per person and thing, the camera), as outlets to wire to whatever model you use."
+version = "0.2.0"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow"]
+
+[project.urls]
+Repository = "https://github.com/TaihouKai/FrameSeeker"
+
+[tool.comfy]
+PublisherId = ""
+DisplayName = "FrameSeeker"
+Icon = ""

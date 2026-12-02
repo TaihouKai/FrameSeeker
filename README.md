@@ -410,7 +410,16 @@ A known weak spot: from this low a camera the children lying down are visible, b
 
 ## Rendering adapters
 
-A renderer gets the scene, the shot and its maps, and makes its own prompt (`src/generate/types.ts`): an
+**ComfyUI: the plan as outlets.** The nodes in [`comfyui/`](comfyui/README.md) give every shot's plan as ComfyUI
+outlets (depth, line art, OpenPose, a mask and the scene's words per person and thing, the camera) and stop there:
+which model draws it, and how, is left to whoever wires them. *FrameSeeker Shot* runs the self-contained `frameseeker`
+binary (from the [releases](../../releases); no Node needed) on a story, a scene or a storyboard; *Load FrameSeeker
+Export* reads a folder the binary or `npm run frameseeker` wrote ([the format](docs/EXPORT.md)); the example
+workflows wire every outlet to a preview and nothing else.
+
+![the example workflow in ComfyUI: every outlet wired to a preview](docs/comfyui-outlets.png)
+
+**Adapters inside the pipeline.** A renderer gets the scene, the shot and its maps, and makes its own prompt (`src/generate/types.ts`): an
 image-board model wants tags, another XML or sentences. Which renderer to use is open; the first adapter is
 archived on branch [`archive/phase6-sdxl-comfy`](../../tree/archive/phase6-sdxl-comfy) (tag
 `phase6-sdxl-comfy-v1`): SDXL + ControlNet on ComfyUI, run on Comfy Cloud.
@@ -536,8 +545,11 @@ as the scene's moment.
 
 ## Run
 
-Node ≥ 24 (runs TypeScript directly, no build), no runtime dependencies. A story needs an OpenAI-compatible LLM
-(`VENICE_API_KEY`); everything from a scene or a storyboard runs offline.
+Node ≥ 24 (runs TypeScript directly, no build), no runtime dependencies; or, without Node, the `frameseeker` binary
+from the [releases](../../releases) (Windows, Linux glibc and musl, macOS; x64 and arm64), which takes the same
+arguments as `npm run frameseeker --`. A story needs an OpenAI-compatible LLM, from the environment
+(`FRAMESEEKER_LLM_URL`, `FRAMESEEKER_LLM_KEY`, `FRAMESEEKER_LLM_MODEL`, or `VENICE_API_KEY`); everything from a scene
+or a storyboard runs offline.
 
 ```
 npm install
@@ -554,13 +566,15 @@ npm run frameseeker -- scenes/classroom-talk.json        # one instant from a sc
 | `npm run stage -- <story.txt>` | 1–3 | inspecting extraction and staging |
 | `npm run shot -- <scene.json> [--intent intent.json]` | 3–5 | inspecting the camera search: previews, maps, every score term (and the intent's devices; examples in `intents/`) |
 | `npm run gallery -- <scene.json \| storyboard.json ...> [--poses]` | 3–5 | the README's figures (`docs/gallery/`): a scene's top shots and maps, a storyboard's strip, the pose sheet |
+| `npm run build:bin [-- target ...]` | — | the self-contained binaries, with Bun (`dist/`, SHA256SUMS); `.github/workflows/release.yml` builds, runs each on its own platform and releases them on a tag |
 | `npm run eval [-- --objective liu\|thirds]` | — | the scorer (or a baseline) against the annotated film frames (local data) |
 | `npm run refs:select` | — | sampling reference frames by the fixed rules (local data) |
 
-Each shot comes out as a gray-box preview, depth, line art, OpenPose, a mask per region (each person, effect,
-structure and labelled part of the set), each person's planned joints and facing, and a colour hint when an effect
-is in frame; with several panels each file is prefixed `panel-<i>-`. `report.json` has every panel's beat, intent,
-notes, cameras and scores. Example stories are in `stories/`, scenes in `scenes/`, saved strips in `storyboards/`.
+A run is written as an export folder ([docs/EXPORT.md](docs/EXPORT.md)): for each panel and camera
+(`panel-<p>/shot-<s>/`) a gray-box preview, depth, line art, OpenPose, a mask per region (each person, effect,
+structure and labelled part of the set) and a colour hint when an effect is in frame, all at the output size;
+`frameseeker.json` has every panel's beat, intent and notes and every shot's camera, scores, regions (with the scene's
+words for each) and planned joints. Example stories are in `stories/`, scenes in `scenes/`, saved strips in `storyboards/`.
 
 ## Status
 

@@ -24,7 +24,7 @@ export { cues, support, attended, checkFocus, STORY_CUES, CUE_WEIGHT, MIN_SUPPOR
 export type { Op } from './llm/stage.ts';
 export type { Chat, ChatMsg } from './llm/chat.ts';
 export { vocabulary } from './llm/vocab.ts';
-export { veniceChat, openAiChat } from './llm/chat.ts';
+export { veniceChat, openAiChat, envChat } from './llm/chat.ts';
 
 /** A scene made concrete: the JSON, its solved geometry, and the dressed world the camera looks at. */
 export interface World3D { scene: Scene; solved: Solved; world: World }

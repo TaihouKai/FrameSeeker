@@ -137,7 +137,8 @@ async function runPanel(s: Scene, world: World3D, p: Panel, opts: RunOpts, extra
   const { shots } = shoot(world, { k: opts.k ?? 3, ...opts.search, ...(prefer.length ? { prefer } : {}), ...(p.intent ? { backLift: backLift(p.intent, opts.intentWeights) } : {}) });
   const results: ShotResult[] = [];
   for (const shot of shots) {
-    const m = maps(world, shot.cam);
+    // every map at the output size, the preview too: whatever comes after lays them over one another
+    const m = maps(world, shot.cam, { previewScale: 1 });
     let image: Image | null = null, note: string | undefined, meta: Record<string, unknown> | undefined;
     if (opts.generator) {
       try {

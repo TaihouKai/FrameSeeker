@@ -1,5 +1,5 @@
 // A minimal OpenAI-compatible chat client (the caller chooses the provider). Tests use Venice with the key file.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -28,10 +28,24 @@ export function openAiChat(cfg: { baseUrl: string; apiKey: string; model: string
 
 /** Venice: the key from VENICE_API_KEY, else the local test key file (testing only). */
 export function veniceChat(model = 'deepseek-v4-1-flash') {
+  const key = process.env.VENICE_API_KEY ?? (existsSync(KEY_FILE) ? readFileSync(KEY_FILE, 'utf8').trim() : '');
+  if (!key) throw new Error('no LLM configured: set FRAMESEEKER_LLM_URL, FRAMESEEKER_LLM_KEY and FRAMESEEKER_LLM_MODEL (any OpenAI-compatible endpoint), or VENICE_API_KEY');
   return openAiChat({
-    baseUrl: 'https://api.venice.ai/api/v1', apiKey: process.env.VENICE_API_KEY ?? readFileSync(KEY_FILE, 'utf8').trim(), model,
+    baseUrl: 'https://api.venice.ai/api/v1', apiKey: key, model,
     extra: { venice_parameters: { include_venice_system_prompt: false, enable_web_search: 'off' } },
   });
+}
+
+/**
+ * The pipeline's LLM, from the environment (so a key never sits in a command line or a saved workflow): any
+ * OpenAI-compatible endpoint from FRAMESEEKER_LLM_URL (e.g. https://api.openai.com/v1), FRAMESEEKER_LLM_KEY and
+ * FRAMESEEKER_LLM_MODEL; without a URL, Venice (FRAMESEEKER_LLM_MODEL picks its model).
+ */
+export function envChat(env: Record<string, string | undefined> = process.env): Chat & { spent: () => number } {
+  const url = env.FRAMESEEKER_LLM_URL, model = env.FRAMESEEKER_LLM_MODEL;
+  if (!url) return model ? veniceChat(model) : veniceChat();
+  if (!model) throw new Error('FRAMESEEKER_LLM_URL is set but FRAMESEEKER_LLM_MODEL is not');
+  return openAiChat({ baseUrl: url.replace(/\/+$/, ''), apiKey: env.FRAMESEEKER_LLM_KEY ?? '', model });
 }
 
 /** The first JSON object in a model's answer (code fences and prose around it allowed). */

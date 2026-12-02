@@ -1,0 +1,108 @@
+# The frameseeker binaries: tested, compiled for every platform, each run on its own platform, then released.
+# A tag v<version> (the version in package.json and src/version.ts) publishes a GitHub release; running the
+# workflow by hand (Actions → release → Run workflow) does everything but the release, as a dry run.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: the ComfyUI nodes
+        run: |
+          pip install numpy pillow pytest
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pytest -q comfyui/tests
+      - name: the tag is the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} but package.json says $v"; exit 1; }
+
+  build:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.5 }
+      - run: node scripts/build-bin.ts
+      - name: the ComfyUI node pack
+        run: |
+          v=$(node -p "require('./package.json').version")
+          mkdir -p pack && cp -r comfyui pack/comfyui-frameseeker
+          rm -rf pack/comfyui-frameseeker/tests pack/comfyui-frameseeker/bin
+          find pack -name __pycache__ -prune -exec rm -rf {} +
+          (cd pack && zip -qr "../dist/comfyui-frameseeker-$v.zip" comfyui-frameseeker)
+          (cd dist && sha256sum "comfyui-frameseeker-$v.zip" >> SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with: { name: binaries, path: dist/, if-no-files-found: error }
+
+  # each binary runs on its own platform: a scene file in, an export out (the musl ones inside Alpine)
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, platform: linux-x64 }
+          - { runner: ubuntu-24.04-arm, platform: linux-arm64 }
+          - { runner: ubuntu-24.04, platform: linux-x64-musl, alpine: true }
+          - { runner: ubuntu-24.04-arm, platform: linux-arm64-musl, alpine: true }
+          - { runner: macos-15-intel, platform: macos-x64 }
+          - { runner: macos-15, platform: macos-arm64 }
+          - { runner: windows-2025, platform: windows-x64, exe: .exe }
+          - { runner: windows-11-arm, platform: windows-arm64, exe: .exe }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: binaries, path: dist }
+      - name: the smoke test
+        run: |
+          cat > smoke.sh <<'EOF'
+          set -eu
+          bin=$(ls dist/frameseeker-*-$1 | head -1)
+          chmod +x "$bin"
+          "$bin" --version
+          "$bin" scenes/classroom-talk.json --k 1 --n 600 --out smoke
+          test -s smoke/frameseeker.json
+          test -s smoke/panel-1/shot-1/depth.png
+          test -s smoke/panel-1/shot-1/pose.png
+          grep -q '"format": "frameseeker-export/1"' smoke/frameseeker.json
+          EOF
+      - if: ${{ !matrix.alpine }}
+        run: sh smoke.sh "${{ matrix.platform }}${{ matrix.exe }}"
+      - if: ${{ matrix.alpine }}
+        run: docker run --rm -v "$PWD:/w" -w /w alpine:3.22 sh -c 'apk add --no-cache libstdc++ libgcc >/dev/null && sh smoke.sh ${{ matrix.platform }}'
+
+  release:
+    needs: smoke
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: binaries, path: dist }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "FrameSeeker $GITHUB_REF_NAME" --notes "Self-contained frameseeker binaries (no Node needed) for Windows, Linux (glibc and musl) and macOS, x64 and arm64, and the ComfyUI node pack (comfyui-frameseeker-*.zip, to unpack into ComfyUI/custom_nodes; it downloads the binary for its platform on first use). Check downloads against SHA256SUMS. The export format is described in docs/EXPORT.md."

@@ -1,3 +1,4 @@
+dist/
 node_modules/
 out/
 # local only: frames, videos, papers, design notes and experiments
@@ -9,3 +10,6 @@ out/
 /eval/refs/
 /stories/clash.txt
 /scenes/clash.json
+__pycache__/
+.pytest_cache/
+/comfyui/bin/
