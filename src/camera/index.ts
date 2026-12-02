@@ -113,14 +113,15 @@ export function rate(w: World3D, opts: SearchOpts & { prefer?: Preference[]; bac
 export function maps(w: World3D, cam: Cam, opts: { scale?: number; previewScale?: number } = {}): ShotMaps {
   const g = gbuffer(w.world, cam, opts.scale ?? 1);
   const regions = regionsOf(g, w.solved, w.world);
+  const ps = opts.previewScale ?? 0.5;
   return {
-    preview: renderPreview(w.solved, w.world, cam, opts.previewScale ?? 0.5),
+    preview: renderPreview(w.solved, w.world, cam, ps, { g }),
     depth: depthOf(g),
     lineart: lineartOf(g, w.world, regions),
     pose: openposeOf(w.solved, w.world, cam, g.width, g.height),
     regions,
     people: [...w.solved.actors.values()].map((a) => ({ id: a.id, faceAngle: faceAngleOf(a, cam), joints: keypoints(a, w.world, cam, 1, 1) })),
-    hint: regions.some((g) => g.kind === 'line' || g.kind === 'volume' || g.kind === 'damage') ? renderPreview(w.solved, w.world, cam, opts.previewScale ?? 0.5, { hint: true }) : null,
+    hint: regions.some((g) => g.kind === 'line' || g.kind === 'volume' || g.kind === 'damage') ? renderPreview(w.solved, w.world, cam, ps, { hint: true, g }) : null,
   };
 }
 

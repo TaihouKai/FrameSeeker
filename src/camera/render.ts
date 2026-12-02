@@ -1,11 +1,12 @@
 // The gray-box preview for people to look at (CPU ray casting). The ControlNet maps are in maps.ts.
 import { add, dist, dot, lerp, mul, norm, sub, type V3 } from '../shared/vec.ts';
-import { cast, inside, rayPrim, raySphere, type World } from '../shared/geom.ts';
+import { cast, inside, rayPrim, raySphere, type Hit, type World } from '../shared/geom.ts';
 import { frame, project, ray, SIZE, type Cam } from './camera.ts';
 import { BONES } from '../shared/skeleton.ts';
 import type { Solved } from '../scene/index.ts';
 import { faceDir } from './score.ts';
 import type { Image } from '../shared/image.ts';
+import type { GBuffer } from './maps.ts';
 
 const LIGHT = norm([0.4, 0.8, 0.3]);
 const ACTOR_COLOURS: [number, number, number][] = [[220, 60, 60], [60, 110, 230], [60, 170, 90], [230, 150, 40], [150, 80, 200], [40, 180, 190]];
@@ -15,8 +16,9 @@ const ACTOR_COLOURS: [number, number, number][] = [[220, 60, 60], [60, 110, 230]
  * hint: a colour hint for the image model instead (the start of the denoising when the shot has effects, which are too
  * thin in depth and line art to be drawn otherwise): the sky by the time of day, people neutral grey (not the
  * preview's red and blue, which would colour their clothes), no skeletons, face marks or grid.
+ * g: the shot's geometry buffer at this size, when there is one: its rays are these, so they are not cast again.
  */
-export function preview(s: Solved, w: World, cam: Cam, scale = 0.5, opts: { hint?: boolean } = {}): Image {
+export function preview(s: Solved, w: World, cam: Cam, scale = 0.5, opts: { hint?: boolean; g?: GBuffer } = {}): Image {
   const hint = !!opts.hint, sky = skyOf(hint ? s.scene.time.of_day : undefined);
   const f = frame(cam);
   const W = Math.round(SIZE[cam.aspect].w * scale), H = Math.round(SIZE[cam.aspect].h * scale);
@@ -27,9 +29,16 @@ export function preview(s: Solved, w: World, cam: Cam, scale = 0.5, opts: { hint
   const damages = [...s.damages.values()];
   const volumes = [...s.volumes.values()];
   const glass = w.prims.filter((p) => p.glass);
+  const g = opts.g && opts.g.width === W && opts.g.height === H ? opts.g : null;
+  const hitAt = (i: number, d: V3): Hit | null => {
+    if (!g) return cast(w, cam.pos, d);
+    if (g.t[i] === Infinity) return null;
+    const n = g.normal;
+    return { t: g.t[i], prim: g.prim[i] >= 0 ? w.prims[g.prim[i]] : null, normal: [n[i * 3], n[i * 3 + 1], n[i * 3 + 2]] };
+  };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const d = ray(f, (x + 0.5) / W, (y + 0.5) / H);
-    const hit = cast(w, cam.pos, d);
+    const hit = hitAt(y * W + x, d);
     let c: [number, number, number];
     if (!hit) {
       const t = Math.max(0, Math.min(1, d[1] * 2));

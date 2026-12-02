@@ -5,6 +5,7 @@ import { maps, shoot, type Cam } from '../src/camera/index.ts';
 import { gbuffer, lineartOf, keypoints, OPENPOSE_COLOURS } from '../src/camera/maps.ts';
 import { frame, project } from '../src/camera/camera.ts';
 import { KP } from '../src/shared/skeleton.ts';
+import { preview } from '../src/camera/render.ts';
 
 const load = (name: string) => realize(JSON.parse(readFileSync(`scenes/${name}.json`, 'utf8')) as Scene);
 const px = (img: { width: number; channels: number; pixels: Uint8Array }, x: number, y: number) =>
@@ -74,5 +75,13 @@ describe('structure maps', () => {
     let row = 0;
     for (let x = 0; x < g.width; x++) row += l.pixels[cy * g.width + x] ? 1 : 0;
     expect(row).toBeGreaterThanOrEqual(2);
+  });
+
+  it('MP7 the preview read off the ray pass of the maps is the one cast on its own', () => {
+    const own = preview(w.solved, w.world, cam, 0.5);
+    expect([m.preview.width, m.preview.height]).toEqual([own.width, own.height]);
+    let differ = 0;
+    for (let i = 0; i < own.pixels.length; i++) if (Math.abs(own.pixels[i] - m.preview.pixels[i]) > 1) differ++;
+    expect(differ).toBeLessThan(own.pixels.length * 1e-4);
   });
 });
