@@ -1,0 +1,520 @@
+# FrameSeeker: planning the camera from a story, with composition rules measured on films
+
+*Technical report, FrameSeeker 0.2.0, December 2026. How to use the software is in the [README](../README.md); how the
+code is organised, in [DEVELOPING.md](DEVELOPING.md).*
+
+## Abstract
+
+Image models draw well but cannot be told where the camera stands, nor what a picture is for. FrameSeeker separates
+that decision from the drawing. Given a story and a number of pictures, a language model writes the set, the cast and
+a storyboard: for each picture, one instant on the set and what the picture must make the viewer understand (her
+face, what he sees, how small she is against the bus, the injured ankle). Everything after that is deterministic
+code: a gray-box 3D stage, a search over thousands of cameras scored by composition rules taken from the film and
+photography literature and measured against films, each picture's intent turned into preferences by the devices
+films use for it, and structure maps (depth, line art, OpenPose, a mask per person and thing) that carry the chosen
+shot to any image renderer. Measured on reference shots rebuilt from six anime episodes, each scored once with the
+scorer frozen beforehand, the director's own camera ranks in the top 5% of the search's random valid cameras in
+**49 of 89 shots (55%)**, against 7% for the published composition score of Liu et al. (2010), 2% for the rule of
+thirds and 5% by chance.
+
+**Contents:** [1 Introduction](#1-introduction) · [2 Related work](#2-related-work) · [3 Method](#3-method) ·
+[4 Evaluation](#4-evaluation) · [5 Rendering](#5-rendering) · [6 Limitations and open questions](#6-limitations-and-open-questions) ·
+[References](#references) · [Appendix A: gallery](#appendix-a-gallery) · [Appendix B: the pose library](#appendix-b-the-pose-library)
+
+---
+
+## 1. Introduction
+
+A striking frame is mostly composition: how far the camera is, how high, from which side, at what tilt, with which
+lens, and what frames the subject. A sequence is a series of such choices, each serving one thing the story needs. An
+image model given a prompt makes all of these choices implicitly and cannot be held to any of them. They are
+geometry, so FrameSeeker solves them as geometry, and leaves the drawing to an existing renderer.
+
+![left: the camera FrameSeeker chose, on a gray-box stage; right: an image model drawing that shot from its structure maps](rendered/classroom-talk-1.jpg)
+
+*Figure 1. Left: the camera FrameSeeker chose, on the gray-box stage it built from the scene. Right: an image model
+(SDXL + ControlNet) drawing that shot from the structure maps. The camera, the people's places, the back in the
+foreground and the desk all carry over.*
+
+The project rests on three decisions.
+
+1. **No AI judge.** Every score is a formula, from a published rule or from frequencies measured on films. Nobody's
+   personal taste is a standard, the author's included; where a rule from the literature was not supported by the
+   data, it was removed (§3.4).
+2. **Composition and intent are separate layers.** Whether a frame is well made and what the frame is for are
+   different questions; the second decides which devices the first should reward (§3.2).
+3. **The output is a decision, not a picture.** What leaves FrameSeeker is a camera and maps that any renderer able
+   to follow depth and pose can use (§5).
+
+### 1.1 From a story to a strip
+
+A three-sentence story, four pictures:
+
+> 放学路上，小遥追着公交车跑过路口，脚下一滑，整个人摔在人行道上。她咬着牙想站起来，右脚踝却一阵钻心的疼，肿得连鞋都快穿不上了。阿凉蹲下来，看了看她的脚，叹了口气：「别逞强了，我背你。」
+>
+> *(On the way home from school, Xiaoyao runs across the crossing after the bus, slips and falls flat on the
+> pavement. She grits her teeth and tries to get up, but her right ankle shoots with pain, so swollen her shoe
+> barely fits. Aliang crouches down, looks at her foot and sighs: "Stop pushing it. I'll carry you.")*
+
+![the sprain strip: four gray-box panels, each panel's subject in red](gallery/sprain-strip.png)
+
+*Figure 2. The strip. Each panel's subject is red.*
+
+| Panel | The instant (the LLM's beat) | What it must convey (the LLM's intent) | What the camera search found | Score |
+|---|---|---|---|---|
+| 1 | she slips chasing the bus | `scale(her, against: bus)` | a long lens (85 mm) down the street: the bus big, the two of them small | 0.945 |
+| 2 | she tries to get up, in pain | `face(her)`, `vulnerable(her)` | a high angle (30° down) on her bowed face | 0.859 |
+| 3 | the swollen ankle | `detail(her, right_foot)` | an insert: the camera 24 cm off the ground, her hand on the ankle | 0.986 |
+| 4 | he crouches: "I'll carry you" | `together(him, her)`, `face(him)` | from the ground, looking up at him past her shoulder | 0.797 |
+
+The language model chose the ankle insert itself. The storyboard is saved
+([`storyboards/sprain.json`](../storyboards/sprain.json)); given back, it replays the strip with no language model,
+deterministically.
+
+<details>
+<summary><b>A second strip: a farewell, and what the camera check changed</b></summary>
+
+> 放学后的教室只剩下两个人。……「明天我就转学了。」阿健把最后一本书塞进书包……小雪坐在自己的座位上，低着头，手指紧紧攥着裙角，一句话也没说。阿健走到教室门口，停了一下。他没有回头，只是背对着她举起右手，竖了个大拇指：「别哭啊，班长。」然后拉开门走了出去。
+>
+> *(After class, two people left in the classroom. "I'm transferring tomorrow," says Ken, zipping his bag, as lightly
+> as talking about the weather. Xue sits at her desk, head down, gripping the hem of her skirt, saying nothing. At the
+> door he stops; without turning round, his back to her, he raises a thumbs-up: "Don't cry, class rep." Then he goes.)*
+
+![the farewell strip](gallery/farewell-strip.png)
+
+| Panel | Intent | Score | |
+|---|---|---|---|
+| 1 | `together(Ken, Xue)` | 0.904 | over her shoulder: he says it lightly, she sits across the room |
+| 2 | `detail(Xue, hands)` | 0.991 | the hands gripping the skirt: an insert the LLM chose itself |
+| 3 | `sees(Xue → Ken)` | 0.818 | over her shoulder again, the same side of the line: Ken at the door, thumb up |
+| 4 | `alone(Xue)` | 0.904 | she sits alone in the emptied room |
+
+The language model's first storyboard paired a face with something no single camera could also serve:
+`together(Ken, Xue)` with `face(Ken)` while they sat 3 m apart (0.306), and `alone(Xue)` with `face(Xue)` (0.374). The
+camera check (§3.1) found both conflicts and sent them back with the numbers; the second answer is the one above. The
+model also marked Xue as withdrawn in every panel, so where she is the subject her back gets the share directors give
+it (§3.2). [`storyboards/farewell.json`](../storyboards/farewell.json).
+</details>
+
+---
+
+## 2. Related work
+
+**Composition of a photograph.** Liu, Chen, Wolf and Cohen-Or (2010) score a photograph's arrangement on its picture
+plane (rule of thirds, diagonal dominance, visual balance, region size) and optimise crops and retargeting with it.
+FrameSeeker uses their score as one term and as a baseline (§4); its finding is that the picture plane alone does not
+tell a director's camera from others.
+
+**Shot scale in films.** Cutting (2015) measured the frequencies of shot scales over 13 956 frames from 48 films;
+FrameSeeker's shot-scale term follows those frequencies.
+
+**Film grammar.** Mascelli (1965), Arijon (1976) and Katz (1991) describe the devices: the close-up for reaction,
+camera angles for power and weakness, the two-shot, the external reverse, the insert and cut-in, the 180° and 30°
+rules. They are the sources of the intent layer's devices (§3.2) and of the continuity rules between panels.
+
+**Automatic cinematography.** Bares, Thainimit and McDermott (2000) cast camera placement as constraint satisfaction
+over visibility and occlusion. Jhala and Young (2005) treat a shot as a communicative act, planned on three levels:
+geometric composition, camera parameters for affect, coherence across shots. Lai, Wu, Sanokho, Christie and Li (2014)
+go from communicative goals (build emotion, isolation, affinity) through techniques to shot specifications, looked up
+in shots annotated from films. Bian et al. (2026, *Look-Before-Move*) turn a directorial intent into an observation
+contract (subjects, relations, what must be visible) before a Monte Carlo viewpoint search. FrameSeeker's search is
+of the same kind as the last; its contribution is the scorer measured against films (§3.4, §4), the intent layer
+written by a language model from a story and checked against the scene, and the hand-off to image renderers.
+
+---
+
+## 3. Method
+
+### 3.1 Pipeline
+
+```mermaid
+flowchart LR
+  T([story text]) --> P1
+  subgraph scene["scene — phases 1–3"]
+    P1["1 · extract<br/>LLM: the set and the cast,<br/>faithful to the text"] --> P2["2 · staging<br/>LLM may only add set pieces"]
+    P2 --> P3["3 · realize<br/>solver + set dressing,<br/>one panel's beat at a time"]
+  end
+  subgraph intent["intent"]
+    SB["storyboard<br/>LLM: N panels, each a beat<br/>and what it must convey"] --> DEV["devices<br/>intent → preferences"]
+  end
+  subgraph camera["camera — phases 4–5"]
+    P4["4 · camera search<br/>composition rules"] --> P5["5 · structure maps"]
+  end
+  subgraph generate["generate — phase 6"]
+    P6["6 · render<br/>(a replaceable adapter)"]
+  end
+  T --> SB
+  P1 -- "set and cast" --> SB
+  SB -- "beats" --> P3
+  P3 -- "3D world" --> P4
+  DEV -. "preferences" .-> P4
+  P5 -- "shot + maps" --> P6
+  P6 --> I([pictures])
+  P4 -. "rate(world): a set piece stays<br/>only if the strip's shots improve" .-> P2
+```
+
+| Phase | Input → output | Who decides |
+|---|---|---|
+| 1. Extract | story → **scene JSON**: the place, the people (pose, placement, look), structures, effects, the moment | a language model, told to add nothing the text does not say; the solver checks its answer |
+| Storyboard | story + scene → N **panels**: each a beat (who is present, where, pose, expression) and an intent | a language model; each beat must solve on the set, each intent is checked against its beat, then tried with the camera |
+| 2. Staging | scene → scene with set pieces added | a language model proposes; an addition is kept only if the strip's score rises (and drops when it is taken out) |
+| 3. Realize | scene + beat → **gray-box 3D world**: mannequins in poses, boxes, cylinders, glass, beams, the place's dressing | code: a relation solver, then set dressing by the kind of place |
+| 4. Camera search | world + preferences → the best *k* **shots** that differ | code: thousands of random cameras, hard constraints, composition terms, the intent's devices, local refinement |
+| 5. Structure maps | world + camera → depth, line art, OpenPose, a mask per person / effect / structure / part of the set, each person's planned joints | code: one ray pass |
+| 6. Render | scene + shot + maps → picture | a renderer (§5) |
+
+Everything from phase 3 on is deterministic. Phases 1–5 are the project's own work; phase 6 hands the maps to an
+existing renderer.
+
+**Why several panels.** One camera cannot say everything a moment holds: a director cuts between a low angle on one
+person and a high angle on the other. So the set and the cast are written once, and each panel is one **beat** on
+that set with its own **intent**, at most two things to convey, searched on its own.
+
+**The camera check.** Before anything is drawn, the camera tries every panel. Two things no single camera can serve
+together (a face read up close and the same person small and alone), a thing no camera can show at that instant, or
+the same instant drawn twice go back to the language model with the numbers.
+
+**Continuity.** The panels are cut together. While the same two people face each other, the camera keeps to one side
+of the line between them (the 180° rule). Two panels in a row about the same person differ by at least 30° or a shot
+size, so the cut does not jump (the 30° rule). An insert neither follows nor sets either rule.
+
+### 3.2 Composition and intent
+
+Two questions are kept apart:
+
+- **Composition**: is the frame well made? How the things in it are arranged, against photographic practice. This is
+  what the camera scorer (§3.4) measures, against what directors do.
+- **Cinematographic intent**: what is the shot for? What must the viewer notice, understand, feel?
+
+Every device a film has (viewpoint, frontality, a high or low angle, an insert, lighting, a vanishing point) serves
+an intent. Without the intent stated, each new feature is a patch for a symptom. Back shots scored low; a gaze feature
+was built to explain them and found no clean signal, because a back shot is right when the shot is about what the
+person sees and wrong when it is about their face. The automatic-cinematography literature makes the same split
+(§2). FrameSeeker therefore has three layers:
+
+```
+story ──► INTENT ──────────► DEVICES ─────────────► COMPOSITION ──► camera
+          what the viewer     how films convey it     is the frame
+          must understand     (low angle for power,   well made?
+          (face, sees,        point of view for       (the scorer)
+          power, detail, …)   what someone sees, …)
+```
+
+An intent is a small structured vocabulary the storyboard model writes for each panel: a subject (where the eye goes
+first) and at most two things to convey. Devices turn it, deterministically, into preferences over what a camera
+shows. Each preference is folded into the score with its own weight, as a weighted geometric mean with the
+composition score, so a camera that ignores what the shot is for cannot win on composition alone. The composition
+scorer itself is unchanged by the intent.
+
+| Intent | Device (what the camera is asked for) | Source |
+|---|---|---|
+| `face(who)`: read their face | the face within 30–75° of the lens, in three dimensions (a bowed head seen from below counts); medium shot or closer | Mascelli: the close-up for reaction |
+| `sees(who, target)`: what they look at | both in one frame (over the shoulder, two-shot), or point of view: the camera at their eyes | Mascelli; Arijon: the external reverse |
+| `power(who)` | low angle: the camera below their eyes, looking up | Mascelli; Jhala & Young 2005 |
+| `vulnerable(who)` | high angle: the camera above them, looking down | Mascelli |
+| `alone(who)` | nobody else in frame, the person small in it | Mascelli: space around a figure |
+| `together(who…)` | all in one frame, at sizes alike | Arijon: the two-shot |
+| `scale(who, against)` | the big thing in frame, the person a fraction of it | FrameSeeker's scale shot |
+| `detail(who, part)`: the injured foot, the hand holding the letter, the eyes | an **insert**: the part fills a good share of the frame; the shot is judged on the part, not the person | Katz: the insert; Mascelli: the cut-in |
+
+**Withdrawn subjects.** Each panel's intent also says who, at that instant, grieves, holds back what they feel or
+walks away. Directors show such a person from behind about twice as often as in everyday talk (29% of their shots
+against 15%, counted over every shot of 26 passages from three episodes), so for that subject the face-angle table
+gives backs that share. It stays a minority choice.
+
+**Measured and not found.** The low angle for power and the high angle for vulnerability were measured on 9 episodes
+the way the backs of grief and leaving were, and not found: within the same person, the camera's height barely
+changes when they dominate or are dominated; it follows their height and stance. The devices stay in the vocabulary,
+as the literature describes them, but they are not a measured result ([INTENT.md](INTENT.md#the-vocabulary-first-version)).
+
+![classroom: no intent, a holds power, b vulnerable, together](intent/classroom.jpg)
+![lab: no intent, she sees the tank, her face](intent/lab.jpg)
+
+*Figure 3. The same scene, different intents, the search's best camera.*
+
+The full design of the intent layer (the vocabulary and its sources, how inserts change what is judged, pointing, the
+state of the gaze work, what is open) is in [INTENT.md](INTENT.md).
+
+### 3.3 The gray-box stage
+
+The stage is deliberately plain, but it has to be right wherever a camera can tell.
+
+- **Rooms** are fixed at the origin (a classroom 9 × 7 × 3 m unless the text says otherwise), so every panel of a
+  strip is on the same set. A person placed outside the walls is refused, a camera outside them is rejected, and
+  someone pressed against a tall box is moved out and noted. Buildings and vehicles take their real sizes.
+- **Poses**: 114, from standing gestures (wave, bow, wipe tears, hold the head, phone call, umbrella) through two
+  people (handshake, hug, slap, piggyback, princess carry), fighting, moving (sprint, trip, leap, climb), sitting,
+  kneeling and lying (Appendix B). Most are written as directions of the body's parts with bone lengths fixed in code
+  and the body set on the ground, so a pose cannot come out with the wrong proportions. The language model picks
+  them by name.
+- **Body parts**: the mannequins have hands and feet, and a shot can be about a part (eyes, chest, either hand or
+  both, either foot or both). An insert is sampled near the part, must show it, and is judged on the part's size in
+  the frame instead of the person's shot scale.
+- **Glass** (tanks, capsules, windows) lets rays through for the camera's checks and has its shape in the depth map.
+
+### 3.4 The camera scorer
+
+The search draws thousands of random cameras around the subject, rejects those that break a hard constraint (the
+subject or the payoff not visible, the action line running into the lens, a camera inside a wall, …), scores the rest
+and refines the best locally. A score is a weighted geometric mean of terms in [0, 1], each from a published rule or
+from measured data:
+
+- **picture-plane composition**: rule of thirds for subjects and lines, diagonal dominance, visual balance, region
+  size (Liu et al. 2010, with the paper's constants);
+- **shot scale**: the frequencies of film shot scales (Cutting 2015); action shots blend these with reference action
+  shots;
+- **framing, foreshortening** of the action line, **occlusion** of the subject by nearer people or glass (Bares et al.
+  2000), **mergers**.
+
+The remaining terms are **likelihood-ratio priors** measured on the reference shots of §4. A random camera already
+favours some configurations (most random cameras see a person's front or profile, few look straight down), so a
+term is the frequency among directors' shots divided by the frequency among the search's own random cameras, and
+square-rooted because these quantities are correlated with other terms:
+
+- **face angle**: how often reference shots show the front, a profile, three quarters from behind and the back
+  (117 shots);
+- **camera tilt**: near top-down shots (over 45° down) are 2 of 88 reference shots against 13% of random cameras;
+  other tilts are as common as chance, or too rare among random cameras to judge;
+- **camera height**: 84 of 149 reference shots (scale shots left out) have the camera 1–1.4 m above the ground, where
+  random cameras would put 23; under 0.6 m, 3 against 17; over 4 m, 2 against 49. Films keep the camera near a
+  standing person's chest-to-eye height and change the angle from there;
+- **lead room**: random cameras put an off-centre head on either side equally; directors keep the space ahead of the
+  face in 28 of 34 such shots when the face is near profile and 54 of 83 otherwise, so the wrong side scores
+  √0.23 and √0.54 respectively.
+
+**Rules the data did not support are removed.** "Never crop the subject at a joint" (Katz 1991) was a term until the
+reference shots showed, within each shot scale, a joint at the frame's edge as often as random cameras put one there.
+
+**Weights.** The terms' weights depend on the scene's rough shot type (scale, action, emotion, reveal), the first,
+coarse form of intent. Fitting the weights to the reference shots (a conditional logit, leave one episode out) did
+not beat the hand-set ones, which were kept.
+
+---
+
+## 4. Evaluation
+
+### 4.1 Protocol
+
+**Reference shots.** Frames are sampled every 10 s from an episode and filtered by fixed rules (story footage, a
+person at medium close-up or wider, a measurable ground, no sexualised framing, one frame per shot); then 15 are
+drawn at equal intervals, with no hand-picking. Each is annotated by hand (horizon, people's crowns and feet) and
+rebuilt as a gray-box scene with the camera that shot it, by single-view metrology.
+
+**Measure.** The director's camera's percentile among the search's random valid cameras for that scene; "top 5%"
+means the 95th percentile or above. Also: whether the search's own top 3 contain a camera near the director's. A
+reference camera that breaks a hard constraint counts as a miss.
+
+**Baselines.** Each ranks the same random cameras, under the same hard constraints, by one score: Liu et al.'s whole
+composition score (with the paper's weights; the published method), or its rule-of-thirds term alone. Chance is 5% in
+the top 5% and a median percentile of 50%.
+
+**Held out.** The scorer was first built on two episodes from two studios. Each held-out episode below was annotated
+first, then scored **once** with the scorer frozen at the named commit, and only then joined the development set.
+After the second held-out episode the action shot-scale prior was changed (the episode showed that action shots are
+wider); the next two were scored with that change already frozen. Before the last two, the scorer was changed using
+all six earlier episodes (the camera-tilt prior, the mannequin's proportions, room floors, glass). The last two come
+from series already used for development (same studios), so they are less independent than a new series would be;
+their frames themselves were never seen.
+
+The frames and annotations are not in the repository (copyrighted footage); the evaluation code is in `src/eval/`.
+
+### 4.2 Results
+
+| Director's camera in the top 5% | All held-out (6 episodes) | Latest held-out run (2 episodes) |
+|---|---|---|
+| **FrameSeeker's scorer** | **49 / 89 shots (55%)** | **13 / 30 (43%)** |
+| Liu et al. 2010's composition score, same constraints, same cameras | 6 / 89 (7%) | 4 / 30 (13%) |
+| Rule of thirds alone, same constraints, same cameras | 2 / 89 (2%) | 1 / 30 (3%) |
+| Chance | 5% | 5% |
+
+Per episode:
+
+| Held-out episode | Studio | Scorer frozen at | FrameSeeker: top 5% | Liu et al.: top 5% | Thirds: top 5% | FrameSeeker: top 3 |
+|---|---|---|---|---|---|---|
+| Oregairu S1 ep 12 | Brain's Base | `4996aa6` | 8 / 15 | 1 / 15 | 1 / 15 | 3 / 15 |
+| Log Horizon ep 4 | Satelight | `763dc6c` | 5 / 14 | 0 / 14 | 0 / 14 | 5 / 14 |
+| Mahouka ep 22 | Madhouse | `0d54cc0` | 12 / 15 | 1 / 15 | 0 / 15 | 4 / 15 |
+| GATE ep 6 | A-1 Pictures | `0d54cc0` | 11 / 15 | 0 / 15 | 0 / 15 | 1 / 15 |
+| Hyouka ep 16 | Kyoto Animation | `6c7a742` | 10 / 15 | 4 / 15 | 1 / 15 | 3 / 15 |
+| Mahouka ep 25 | Madhouse | `6c7a742` | 3 / 15 | 0 / 15 | 0 / 15 | 0 / 15 |
+| **Total** | | | **49 / 89 (55%)** | **6 / 89 (7%)** | **2 / 89 (2%)** | 16 / 89 |
+
+The baselines were computed with each frozen commit's own code, on the same cameras. Median percentile per episode,
+in the table's order: FrameSeeker 95 / 92 / 99 / 97 / 98 / 87%, Liu et al. 79 / 41 / 49 / 53 / 80 / 40%, thirds
+76 / 49 / 63 / 47 / 81 / 71%.
+
+The weakest episode (3 / 15) fails on the known weak spots, not new ones: backs and profiles (5 shots lose most on the
+face-angle term), small figures in wide shots, subjects cut at a joint by the frame's edge, and one near top-down shot
+whose pitch had to be estimated. The scorer was not changed for it.
+
+### 4.3 After the held-out runs
+
+The held-out episodes then joined the development set. Two terms were revised from the data: the face-angle table
+was re-measured against the search's random cameras, and the joint-cut term was dropped. With no unseen episodes
+left, the change was checked by leave-one-episode-out cross-validation (each table estimated without the episode it
+is tested on): 75 / 119 in the top 5% against 72 / 119 for the version before, no episode worse. Five variants were
+tried and the best kept, so that gain is somewhat optimistic.
+
+Three more episodes have since joined the development set, and the camera-height and lead-room priors were measured
+on all eleven. In sample, for reference only:
+
+| On all 163 rebuilt shots (164 annotated, 1 rebuild failure) | FrameSeeker | Liu et al. | Thirds |
+|---|---|---|---|
+| Director's camera in the top 5% | 107 (66%) | 24 (15%) | 15 (9%) |
+| Median percentile | 98% | 61% | 70% |
+| Director's camera among the search's top 3 | 53 | 12 | 9 |
+
+**The current version has no held-out measurement of its own yet.**
+
+### 4.4 Discussion
+
+- Neither picture-plane measure, the published one or its simplest rule, separates the director's camera from the
+  others: both sit near chance. That is not a fault of Liu et al.'s method, which scores how a photograph is arranged
+  on its plane. Choosing a camera is mostly about what that plane cannot see: how far, how high, from which side, at
+  what tilt. The scorer's other terms carry the signal.
+- Each held-out figure belongs to the version frozen for it; the latest (13 / 30) comes from two episodes of series
+  already used for development.
+- 89 held-out shots from six episodes is a small sample, and every episode is anime.
+- Backs and wide shots stay weak, and the data says why: directors choose them less often than a random camera
+  would, so a prior learned from what directors usually do ranks them low. Telling when a back is the right shot is a
+  question of intent, not of composition (§3.2).
+- "Top 3" is a harsh measure: there is usually more than one good camera, and the search's best is often a
+  different, equally valid one (one episode: 11 / 15 in the top 5%, 1 / 15 in the top 3).
+- Other known weak spots: the shot scale of action scenes; a person lying down can be "visible" from a camera that
+  cannot read them.
+
+---
+
+## 5. Rendering
+
+FrameSeeker's output is a camera and maps; any renderer that can follow depth and pose can draw from them. Two forms
+exist.
+
+**Outlets.** The [export format](EXPORT.md) and the [ComfyUI nodes](../comfyui/README.md) give every shot's plan as
+files or ComfyUI outlets (depth, line art, OpenPose, a mask and the scene's words per person and thing, the camera)
+and stop there: which model draws it, and how, is left to whoever wires them.
+
+**An adapter inside the pipeline.** A renderer gets the scene, the shot and its maps, and writes its own prompt. The
+first adapter (SDXL + ControlNet on ComfyUI) is archived on branch
+[`archive/phase6-sdxl-comfy`](https://github.com/TaihouKai/FrameSeeker/tree/archive/phase6-sdxl-comfy) (tag
+`phase6-sdxl-comfy-v1`). Some of its pictures, each beside the gray-box shot it was drawn from:
+
+![beam clash: gray box and render](rendered/beam-clash.jpg)
+![classroom, low angle: gray box and render](rendered/classroom-talk-2.jpg)
+![lab tanks: gray box and render](rendered/lab-tanks.jpg)
+
+What it learned, as requirements for the next renderer:
+
+- **Each thing's words only in its own region.** People, effects, structures and the labelled parts of the set each
+  get their own prompt inside their own mask; the free-text description of the place never reaches a wall. With
+  everyone in one prompt, hair and gender swapped between people, "melting" melted whatever the model chose, and
+  "evening light through the windows" put windows on gray-box walls.
+- **Which way someone faces comes from the pose, not the depth.** A featureless mannequin has the same depth front and
+  back; a person seen from behind gets no expression words.
+- **The set loosely, the people firmly.** Firm depth on bare stand-in walls fights the prompt (windows painted flat).
+- **Thin effects need more than structure maps.** A beam is a few pixels of depth; a colour hint helped.
+- **Glass**: its shape in the depth, except over a person behind it.
+- **Measure, then pick.** The image model leaned to drawing girls, and no prompt lever fixed it. Drawing 4 candidates
+  and measuring each with existing instruments (a pose detector for who is where and facing which way, an image
+  tagger for each person's gender), compared with the plan by plain geometry, picked a right picture whenever there
+  was one.
+
+---
+
+## 6. Limitations and open questions
+
+- **A held-out run of the current scorer** on unseen episodes, ideally from series and studios not yet used.
+- **Measured, not assumed.** The low angle for power and the high angle for vulnerability were not found in the data
+  (§3.2). The insert's preferred part size is a first choice; the poses are written by hand, not captured.
+- **Across cuts.** Intents that span several panels (each shot closer as tension rises) are not modelled; panels are
+  only kept on one side of the line and apart by 30°.
+- **Light and leading lines** are not modelled.
+- **Only anime** has been measured so far.
+
+---
+
+## References
+
+- Arijon, D. (1976). *Grammar of the Film Language*. Focal Press.
+- Bares, W., Thainimit, S., McDermott, S. (2000). A model for constraint-based camera planning. *AAAI Spring Symposium
+  on Smart Graphics*.
+- Bian et al. (2026). *Look-Before-Move*: directorial intent as a semantic observation contract for viewpoint search.
+- Cutting, J. E. (2015). The framing of characters in popular movies. *Art & Perception* 3(2).
+- Jhala, A., Young, R. M. (2005). A discourse planning approach to cinematic camera control for narratives in virtual
+  environments. *AAAI 2005*.
+- Katz, S. D. (1991). *Film Directing Shot by Shot*. Michael Wiese Productions.
+- Lai, Wu, Sanokho, Christie, Li (2014). A pattern-based tool for creating virtual cinematography.
+- Liu, L., Chen, R., Wolf, L., Cohen-Or, D. (2010). Optimizing photo composition. *Computer Graphics Forum* 29(2)
+  (Eurographics 2010).
+- Mascelli, J. V. (1965). *The Five C's of Cinematography*. Cine/Grafic Publications.
+
+---
+
+## Appendix A: gallery
+
+Single instants: every scene in [`scenes/`](../scenes/), run through phases 3–5 (`npm run gallery -- scenes/*.json`;
+deterministic, no model, no network), none left out. These scenes carry only the coarse shot type, no intent. For
+each: the top three shots as gray-box previews (people in colours, the focus in red, a thirds grid), and the first
+shot's structure maps, which is what a renderer receives: depth, line art / OpenPose, region masks. The scores and
+cameras of every shot are in [`gallery/gallery.json`](gallery/gallery.json).
+
+<details open>
+<summary><b>Classroom talk</b>: after class, one student talks and smiles, the other listens with arms crossed, doubtful (emotion)</summary>
+
+![classroom talk: top three shots](gallery/classroom-talk-shots.png)
+![classroom talk: structure maps of the first shot](gallery/classroom-talk-maps.png)
+</details>
+
+<details>
+<summary><b>Rooftop strike</b>: on an office rooftop at night, a punch, and the other side-steps it (action)</summary>
+
+![rooftop strike: top three shots](gallery/rooftop-strike-shots.png)
+![rooftop strike: structure maps of the first shot](gallery/rooftop-strike-maps.png)
+</details>
+
+<details>
+<summary><b>Beam clash</b>: an empty street between glass towers at sunset; a beam from one hand grazes the other's head and melts the tower behind (scale)</summary>
+
+![beam clash: top three shots](gallery/beam-clash-shots.png)
+![beam clash: structure maps of the first shot](gallery/beam-clash-maps.png)
+
+A scale shot: the person is meant to be small against the street, the beam and the melting tower.
+</details>
+
+<details>
+<summary><b>Gantry</b>: standing on a steel gantry over a city street, a figure points and lightning leaps from the hand (scale)</summary>
+
+![gantry: top three shots](gallery/reference-truss-shots.png)
+![gantry: structure maps of the first shot](gallery/reference-truss-maps.png)
+</details>
+
+<details>
+<summary><b>Look back</b>: a quiet residential street at sunset; someone looks back over the shoulder (emotion)</summary>
+
+![look back: top three shots](gallery/street-lookback-shots.png)
+![look back: structure maps of the first shot](gallery/street-lookback-maps.png)
+</details>
+
+<details>
+<summary><b>Lab tanks</b>: an underground lab at night: a researcher faces a row of glass tanks, her assistant behind her (reveal)</summary>
+
+![lab tanks: top three shots](gallery/lab-tanks-shots.png)
+![lab tanks: structure maps of the first shot](gallery/lab-tanks-maps.png)
+
+The tanks are glass: the people behind them stay visible to the camera's checks.
+</details>
+
+<details>
+<summary><b>Ward</b>: a dim hospital ward at night: a girl stands by three children asleep in glass life-support capsules (emotion)</summary>
+
+![ward: top three shots](gallery/ward-pods-shots.png)
+![ward: structure maps of the first shot](gallery/ward-pods-maps.png)
+
+A known weak spot: from this low a camera the children lying down are visible, but hard to read.
+</details>
+
+## Appendix B: the pose library
+
+All 114 poses, in order (`npm run gallery -- --poses`; names in [poses.txt](gallery/poses.txt)).
+
+![every pose in the library, seen from the front three-quarters](gallery/poses.png)
