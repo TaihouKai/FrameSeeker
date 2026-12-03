@@ -419,7 +419,7 @@
      "aspect": "portrait"
     },
     "prefs": {
-     "ken + xue together": 1
+     "together(ken, xue)": 1
     }
    },
    {
@@ -446,7 +446,7 @@
      "aspect": "portrait"
     },
     "prefs": {
-     "xue's hands": 1
+     "detail(xue, hands)": 1
     }
    },
    {
@@ -473,7 +473,7 @@
      "aspect": "landscape"
     },
     "prefs": {
-     "xue sees ken": 1
+     "sees(xue, ken)": 1
     }
    },
    {
@@ -499,7 +499,7 @@
      "aspect": "portrait"
     },
     "prefs": {
-     "alone: xue": 1
+     "alone(xue)": 1
     }
    }
   ]
@@ -529,7 +529,7 @@
      "aspect": "landscape"
     },
     "prefs": {
-     "a against bus": 1
+     "scale(a, bus)": 1
     }
    },
    {
@@ -556,8 +556,8 @@
      "aspect": "landscape"
     },
     "prefs": {
-     "face: a": 0.8905310602070874,
-     "vulnerable: a": 0.9681815401735915,
+     "face(a)": 0.8905310602070874,
+     "vulnerable(a)": 0.9681815401735915,
      "180°: a–b as in panel 1": 1,
      "30°: a new shot of a after panel 1": 1
     }
@@ -583,7 +583,7 @@
      "aspect": "landscape"
     },
     "prefs": {
-     "a's right_foot": 1
+     "detail(a, right_foot)": 1
     }
    },
    {
@@ -613,8 +613,8 @@
      "aspect": "landscape"
     },
     "prefs": {
-     "b + a together": 1,
-     "face: b": 0.24492147689474736,
+     "together(b, a)": 1,
+     "face(b)": 0.24492147689474736,
      "180°: a–b as in panel 1": 1
     }
    }

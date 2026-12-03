@@ -5,22 +5,15 @@
 // scene's ids and solved; what is unknown is dropped with a note; what cannot be solved, and what the camera cannot
 // show (review.ts), goes back to the model.
 // The camera never sees the LLM: it gets each panel's devices as preferences (devices.ts).
-import { atBeat, BODY_PARTS, layoutOf, realize, vocabulary, type Beat, type Chat, type ChatMsg, type Scene } from '../scene/index.ts';
+import { atBeat, layoutOf, realize, vocabulary, type Beat, type Chat, type ChatMsg, type Scene } from '../scene/index.ts';
 import type { SearchOpts } from '../camera/index.ts';
 import { review, type Problem } from './review.ts';
-import type { Convey, ShotIntent } from './types.ts';
+import { conveyVocabulary, readConvey, type Convey, type ShotIntent } from './types.ts';
 
 /** At most this many things to convey in one panel. */
 export const MAX_CONVEY = 2;
 
-const CONVEY = `{"what":"face","who":id} the viewer must read their face (a reaction, an emotion)
-{"what":"sees","who":id,"target":id or "gaze"} the viewer must see what they look at ("gaze": what the panel says they look at)
-{"what":"power","who":id,"over":id?} they hold power (over someone)
-{"what":"vulnerable","who":id} they are small, weak, overwhelmed
-{"what":"alone","who":id} they are alone
-{"what":"together","who":[id,id]} these belong together in this moment (a relation, a confrontation)
-{"what":"scale","who":id,"against":id} how small they are against something big
-{"what":"detail","who":id,"part":"${BODY_PARTS.join('|')}"} an insert: the viewer must see this part of them up close (an injured foot, a hand holding something, the eyes); the panel shows the part, not the whole person`;
+const CONVEY = conveyVocabulary();
 
 export const STORYBOARD_PROMPT = (n: number) => `You are a film director making a storyboard. The story below is drawn as ${n} panel${n > 1 ? 's' : ''}${n > 1 ? ', like a comic strip: each panel one instant, in story order, all on the same set (the SCENE: its place and structures stay where they are; people come, go and move)' : ''}. For each panel say ${n > 1 ? 'what happens, where everyone present is at that instant, and ' : ''}what the panel must make the viewer understand: not how to frame it, only what must come across. Answer with one JSON object and nothing else:
 {"panels":[{${n > 1 ? '"what":"<the story\'s words for this instant>","actors":[{"id":"","pose":"","place":{...},"facing":null,"looks_at":null,"approaches":null,"speaking":false,"aim":null,"expression":[]}],"effects":[],' : ''}"intent":{"subject":"<id>","why":"<one sentence>","convey":[ ...most important first, at most ${MAX_CONVEY}... ],"withdrawn":[]}}]}
@@ -60,22 +53,14 @@ export function checkIntent(raw: unknown, scene: Scene): { intent: ShotIntent; n
   if (subject !== r.subject) notes.push(`subject "${String(r.subject)}" is not in the scene: the moment's focus "${subject}" instead`);
   const convey: Convey[] = [];
   for (const c of Array.isArray(r.convey) ? r.convey : []) {
-    const x = c as Record<string, unknown>;
-    const who = x.who;
-    const ok = KINDS.has(String(x.what)) && (Array.isArray(who) ? who.every((w) => ids.has(String(w))) : actors.has(String(who)))
-      && (x.what !== 'sees' || x.target === 'gaze' || ids.has(String(x.target)))
-      && (x.what !== 'scale' || ids.has(String(x.against)))
-      && (x.what !== 'power' || x.over === undefined || x.over === null || ids.has(String(x.over)))
-      && (x.what !== 'detail' || (BODY_PARTS as readonly string[]).includes(String(x.part)));
-    if (!ok) { notes.push(`dropped ${JSON.stringify(c)}: unknown kind or id`); continue; }
+    const x = readConvey(c, scene);
+    if (!x) { notes.push(`dropped ${JSON.stringify(c)}: unknown kind or id`); continue; }
     if (convey.length === MAX_CONVEY) { notes.push(`dropped ${JSON.stringify(c)}: more than ${MAX_CONVEY} things for one panel`); continue; }
-    if (x.what === 'power' && (x.over === null || x.over === undefined)) delete x.over;
-    convey.push(x as unknown as Convey);
+    convey.push(x);
   }
   const withdrawn = (Array.isArray(r.withdrawn) ? r.withdrawn : []).map(String).filter((id) => actors.has(id));
   return { intent: { subject, convey, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(withdrawn.length ? { withdrawn } : {}) }, notes };
 }
-const KINDS = new Set(['face', 'sees', 'power', 'vulnerable', 'alone', 'together', 'scale', 'detail']);
 
 /**
  * The story as n panels on the scene's set (n = 1: the scene's own instant and its intent). An answer the program

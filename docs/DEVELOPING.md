@@ -121,7 +121,7 @@ outside · `continuity.ts` the 180° and 30° rules between shots · `maps.ts` t
 `render.ts` the gray-box preview for people, read off the same ray pass.
 
 **`intent/`**: what a shot is for. Public: `storyboard`, `review`, `checkIntent`, `preferences`, `backLift`,
-`applyIntent`, the vocabulary. `types.ts` the intents · `devices.ts` the ways films convey each, as preferences, with
+`applyIntent`, the vocabulary. `types.ts` the vocabulary: each kind of thing to convey written once (its arguments and what it means), and everything read from it (the check of an LLM's answer, labels, what it needs in frame, the LLM's vocabulary) · `devices.ts` the ways films convey each kind, one entry per kind, as preferences, with
 sources · `storyboard.ts` the panels from a story (LLM: each a beat and an intent, checked against the scene) ·
 `review.ts` the panels tried with the camera (conflicts, things no camera can show, repeats) · `apply.ts` the intent
 as the scene's moment.

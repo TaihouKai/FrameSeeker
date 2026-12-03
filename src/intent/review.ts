@@ -7,9 +7,9 @@
 import { atBeat, realize, type Scene, type World3D } from '../scene/index.ts';
 import { shoot, type SearchOpts } from '../camera/index.ts';
 import { applyIntent } from './apply.ts';
-import { label, preferences } from './devices.ts';
+import { preferences } from './devices.ts';
 import type { Panel } from './storyboard.ts';
-import type { Convey, ShotIntent } from './types.ts';
+import { label, type ShotIntent } from './types.ts';
 
 /** A thing to convey counts as met when its device scores this much in the best shot (the middle of its ramps). */
 export const MET = 0.5;
@@ -23,17 +23,6 @@ export interface Problem {
   /** for a conflict: the index of the thing to drop if the author cannot fix it (the less important one) */
   drop?: number;
 }
-
-const show = (c: Convey): string => {
-  switch (c.what) {
-    case 'sees': return `sees(${c.who} → ${c.target})`;
-    case 'together': return `together(${c.who.join(', ')})`;
-    case 'scale': return `scale(${c.who} against ${c.against})`;
-    case 'detail': return `detail(${c.who}, ${c.part})`;
-    case 'power': return c.over ? `power(${c.who} over ${c.over})` : `power(${c.who})`;
-    default: return `${c.what}(${c.who})`;
-  }
-};
 
 /** How well the best shot meets each thing (by its label), searched for the intent at the panel's instant. */
 function met(scene: Scene, set: Scene | undefined, intent: ShotIntent, search: SearchOpts): Record<string, number> {
@@ -57,12 +46,12 @@ export function review(scene: Scene, panels: Panel[], opts: { search?: SearchOpt
       const alone = intent.convey.length > 1 ? met(at, set, { ...intent, convey: [c] }, search)[label(c)] ?? 0 : both[label(c)] ?? 0;
       if (alone >= MET) {
         if (problems.some((x) => x.panel === i + 1 && x.kind === 'conflict')) return;
-        const other = intent.convey.filter((_, k) => k !== j).map(show).join(', ');
+        const other = intent.convey.filter((_, k) => k !== j).map(label).join(', ');
         problems.push({ panel: i + 1, kind: 'conflict', drop: intent.convey.length - 1,
-          text: `panel ${i + 1}: ${show(c)} and ${other} cannot be shown by one camera at this instant (a camera that serves ${other} meets ${show(c)} at ${(both[label(c)] ?? 0).toFixed(2)}, on its own at ${alone.toFixed(2)}). Keep one of them for this panel, give the other its own panel, or change the instant (where the people are, which way they face) so one camera can show both.` });
+          text: `panel ${i + 1}: ${label(c)} and ${other} cannot be shown by one camera at this instant (a camera that serves ${other} meets ${label(c)} at ${(both[label(c)] ?? 0).toFixed(2)}, on its own at ${alone.toFixed(2)}). Keep one of them for this panel, give the other its own panel, or change the instant (where the people are, which way they face) so one camera can show both.` });
       } else {
         problems.push({ panel: i + 1, kind: 'unshowable',
-          text: `panel ${i + 1}: ${show(c)} cannot be shown at this instant: even a camera looking for nothing else meets it at ${alone.toFixed(2)} (for a face: they must face somewhere a camera can stand, not into a wall or the ground). Change the instant (pose, facing, place) or what the panel conveys.` });
+          text: `panel ${i + 1}: ${label(c)} cannot be shown at this instant: even a camera looking for nothing else meets it at ${alone.toFixed(2)} (for a face: they must face somewhere a camera can stand, not into a wall or the ground). Change the instant (pose, facing, place) or what the panel conveys.` });
       }
     });
   });
