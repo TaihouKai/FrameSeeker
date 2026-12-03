@@ -113,6 +113,61 @@
   ]
  },
  {
+  "scene": "scenes/classroom-talk.json",
+  "intents": [
+   {
+    "intent": "intents/classroom-a-power.json",
+    "convey": [
+     "power(a, b)"
+    ],
+    "shot": {
+     "total": 0.971,
+     "height_m": 1.05,
+     "pitch_deg": 14,
+     "focal_mm": 85,
+     "aspect": "landscape"
+    },
+    "prefs": {
+     "power(a, b)": 1
+    }
+   },
+   {
+    "intent": "intents/classroom-b-vulnerable.json",
+    "convey": [
+     "vulnerable(b)",
+     "face(b)"
+    ],
+    "shot": {
+     "total": 0.724,
+     "height_m": 2.64,
+     "pitch_deg": -23,
+     "focal_mm": 85,
+     "aspect": "landscape"
+    },
+    "prefs": {
+     "vulnerable(b)": 0.946151264527651,
+     "face(b)": 0.4877455879514208
+    }
+   },
+   {
+    "intent": "intents/classroom-together.json",
+    "convey": [
+     "together(a, b)"
+    ],
+    "shot": {
+     "total": 0.947,
+     "height_m": 1.18,
+     "pitch_deg": 7,
+     "focal_mm": 50,
+     "aspect": "landscape"
+    },
+    "prefs": {
+     "together(a, b)": 1
+    }
+   }
+  ]
+ },
+ {
   "scene": "scenes/lab-tanks.json",
   "moment": {
    "focus": "researcher",
@@ -176,6 +231,43 @@
    {
     "id": "env-floor",
     "kind": "environment"
+   }
+  ]
+ },
+ {
+  "scene": "scenes/lab-tanks.json",
+  "intents": [
+   {
+    "intent": "intents/lab-sees-tank.json",
+    "convey": [
+     "sees(researcher, tank2)"
+    ],
+    "shot": {
+     "total": 0.903,
+     "height_m": 1.17,
+     "pitch_deg": 6,
+     "focal_mm": 18,
+     "aspect": "portrait"
+    },
+    "prefs": {
+     "sees(researcher, tank2)": 1
+    }
+   },
+   {
+    "intent": "intents/lab-face.json",
+    "convey": [
+     "face(researcher)"
+    ],
+    "shot": {
+     "total": 0.884,
+     "height_m": 1.17,
+     "pitch_deg": 9,
+     "focal_mm": 85,
+     "aspect": "landscape"
+    },
+    "prefs": {
+     "face(researcher)": 1
+    }
    }
   ]
  },
@@ -307,6 +399,27 @@
    {
     "id": "p",
     "kind": "person"
+   }
+  ]
+ },
+ {
+  "scene": "scenes/street-lookback.json",
+  "intents": [
+   {
+    "intent": "intents/lookback-alone.json",
+    "convey": [
+     "alone(p)"
+    ],
+    "shot": {
+     "total": 0.887,
+     "height_m": 1.18,
+     "pitch_deg": 11,
+     "focal_mm": 28,
+     "aspect": "portrait"
+    },
+    "prefs": {
+     "alone(p)": 1
+    }
    }
   ]
  },

@@ -227,10 +227,13 @@ the way the backs of grief and leaving were, and not found: within the same pers
 changes when they dominate or are dominated; it follows their height and stance. The devices stay in the vocabulary,
 as the literature describes them, but they are not a measured result ([INTENT.md](INTENT.md#the-vocabulary-first-version)).
 
-![classroom: no intent, a holds power, b vulnerable, together](intent/classroom.jpg)
-![lab: no intent, she sees the tank, her face](intent/lab.jpg)
+![classroom: no intent; a holds power over b; b vulnerable, her face; a and b together](gallery/classroom-talk-intents.png)
+![lab: no intent; she sees the tank; her face](gallery/lab-tanks-intents.png)
 
-*Figure 3. The same scene, different intents, the search's best camera.*
+*Figure 3. The same scene, different intents, the search's best camera (the subject red, a white dot in front of each
+face). Classroom, left to right: no intent; `power(a, b)`, from below a's eyes; `vulnerable(b)` with `face(b)`, from
+above onto her bowed face (the face only half met, 0.49); `together(a, b)`. Lab: no intent; `sees(researcher, tank2)`;
+`face(researcher)`.*
 
 The full design of the intent layer (the vocabulary and its sources, how inserts change what is judged, pointing, the
 state of the gaze work, what is open) is in [INTENT.md](INTENT.md).

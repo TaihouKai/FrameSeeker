@@ -6,6 +6,8 @@
 //                       OpenPose · region masks (each person, effect, structure and part of the set in its own colour)
 //   for a storyboard (a strip saved by `npm run frameseeker -- story.txt --panels N`),
 //     <name>-strip.png  each panel's best shot, side by side
+//   for a scene followed by intents (intents/*.json),
+//     <name>-intents.png  the search's best shot with no intent, then with each intent in turn
 //   with --poses, poses.png: every pose in the library, in its order, seen from the front three-quarters
 // and gallery.json with each shot's score and camera.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,13 +16,14 @@ import { POSES, realize, type Scene } from '../scene/index.ts';
 import { maps, preview, shoot, type Cam, type Region } from '../camera/index.ts';
 import { hstack, toPng, vstack, type Image } from '../shared/image.ts';
 import { runStoryboard, type Storyboard } from '../pipeline.ts';
+import { applyIntent, backLift, label, preferences, type ShotIntent } from '../intent/index.ts';
 
 const args = process.argv.slice(2);
 const opt = (name: string) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const flag = (name: string) => { const i = args.indexOf(`--${name}`); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const out = opt('out') ?? join('docs', 'gallery');
 const poses = flag('poses');
-if (!args.length && !poses) { console.error('usage: npm run gallery -- <scene.json | storyboard.json ...> [--poses] [--out docs/gallery]'); process.exit(2); }
+if (!args.length && !poses) { console.error('usage: npm run gallery -- <scene.json [intent.json ...] | storyboard.json ...> [--poses] [--out docs/gallery]'); process.exit(2); }
 mkdirSync(out, { recursive: true });
 
 const SHOTS_H = 360, MAPS_H = 300;
@@ -45,10 +48,20 @@ function regionMap(regions: Region[], people: string[]): Image {
   return { width: W, height: H, channels: 3, pixels: px };
 }
 
-const summary: unknown[] = [];
+// each file, with the intents that follow a scene
+const files: { file: string; json: Scene | Storyboard; intents: { file: string; intent: ShotIntent }[] }[] = [];
 for (const file of args) {
+  const json = JSON.parse(readFileSync(file, 'utf8')) as Scene | Storyboard | ShotIntent;
+  if ('convey' in json) {
+    const last = files[files.length - 1];
+    if (!last || 'panels' in last.json) { console.error(`${file}: an intent follows the scene it is for`); process.exit(2); }
+    last.intents.push({ file, intent: json });
+  } else files.push({ file, json, intents: [] });
+}
+
+const summary: unknown[] = [];
+for (const { file, json, intents } of files) {
   const name = basename(file, extname(file));
-  const json = JSON.parse(readFileSync(file, 'utf8')) as Scene | Storyboard;
   if ('panels' in json) {
     const r = await runStoryboard(json, { k: 1 });
     const firsts = r.panels.map((p) => p.shots[0].maps.preview);
@@ -75,6 +88,16 @@ for (const file of args) {
     regions: m.regions.map((r) => ({ id: r.id, kind: r.kind })),
   });
   console.log(`${file}: ${shots.map((s) => s.total.toFixed(3)).join(' ')} -> ${out}/${name}-{shots,maps}.png`);
+  if (!intents.length) continue;
+  // the same scene, the search's best shot for each intent (the first: none)
+  const best = intents.map(({ file: f, intent }) => {
+    const wi = realize(applyIntent(scene, intent));
+    const s = shoot(wi, { k: 1, prefer: preferences(intent), backLift: backLift(intent) }).shots[0];
+    return { file: f, intent, shot: s, preview: maps(wi, s.cam, { scale: 0.25, previewScale: 0.75 }).preview };
+  });
+  writeFileSync(join(out, `${name}-intents.png`), toPng(hstack([all[0].preview, ...best.map((b) => b.preview)], SHOTS_H)));
+  summary.push({ scene: file, intents: best.map((b) => ({ intent: b.file, convey: b.intent.convey.map(label), shot: shotInfo(b.shot), prefs: b.shot.prefs })) });
+  console.log(`${file} with ${intents.length} intents: ${best.map((b) => b.shot.total.toFixed(3)).join(' ')} -> ${out}/${name}-intents.png`);
 }
 if (poses) {
   // one person in each pose on an empty ground, the camera at their front right, aimed at the body's middle

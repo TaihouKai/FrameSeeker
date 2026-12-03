@@ -92,13 +92,21 @@ scene demanded the tank in frame.) Without an intent, nothing changes.
 ## Trying it
 
 `npm run shot -- scenes/classroom-talk.json --intent intents/classroom-a-power.json`. The same scene, different
-intents, the search's best camera:
+intents, the search's best camera (`npm run gallery -- <scene> <intent ...>` draws these; the subject is red, the white
+dot is in front of each face):
 
-![classroom: no intent, a holds power, b vulnerable, together](intent/classroom.jpg)
-![lab: no intent, she sees the tank, her face](intent/lab.jpg)
-![street: no intent, alone](intent/lookback.jpg)
+![classroom: no intent; a holds power over b; b vulnerable, her face; a and b together](gallery/classroom-talk-intents.png)
 
-(The gray-box heads have no faces; "her face" means the camera is in front of it.)
+*Classroom, left to right: no intent; `power(a, b)`, from below a's eyes; `vulnerable(b)` with `face(b)`, from above
+onto her bowed face (the face only half met, 0.49: the two pull the camera different ways); `together(a, b)`.*
+
+![lab: no intent; she sees the tank; her face](gallery/lab-tanks-intents.png)
+
+*Lab: no intent; `sees(researcher, tank2)`; `face(researcher)`.*
+
+![street: no intent; alone](gallery/street-lookback-intents.png)
+
+*Street: no intent; `alone(p)`, small in the empty street.*
 
 ## What is open
 

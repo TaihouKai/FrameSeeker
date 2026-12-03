@@ -91,11 +91,13 @@ export function preview(s: Solved, w: World, cam: Cam, scale = 0.5, opts: { hint
       }
     }
   }
-  // a white dot in front of each face: which way they look
+  // a white dot in front of each face: which way they look. It stands 0.15 of the head's radius before the face (a
+  // couple of centimetres), so it is tested against the depth as it is: with any allowance a face turned to the
+  // camera hid its own dot and looked like the back of the head
   for (const a of s.actors.values()) {
     const q = add(a.head, mul(faceDir(a), a.headR * 1.15));
     const p = project(f, q);
-    if (p) dot2(px, W, H, p.u * W, p.v * H, Math.max(1.5, 0.04 * a.height * W / (p.z * 1.2)), [255, 255, 255], depth, dist(cam.pos, q) + 0.05);
+    if (p) dot2(px, W, H, p.u * W, p.v * H, Math.max(1.5, 0.04 * a.height * W / (p.z * 1.2)), [255, 255, 255], depth, dist(cam.pos, q));
   }
   // thirds grid
   for (const k of [1 / 3, 2 / 3]) {

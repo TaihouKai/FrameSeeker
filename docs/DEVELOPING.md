@@ -23,7 +23,7 @@ node tests).
 | `npm run frameseeker -- <story.txt \| scene.json \| storyboard.json>` | 1–5 from a story, 3–5 from a file; 6 with `--generator` | the whole pipeline, the same as the `frameseeker` binary (`--help` lists the options) |
 | `npm run stage -- <story.txt>` | 1–3 | inspecting extraction and staging |
 | `npm run shot -- <scene.json> [--intent intent.json]` | 3–5 | inspecting the camera search: previews, maps, every score term (and the intent's devices; examples in `intents/`) |
-| `npm run gallery -- <scene.json \| storyboard.json ...> [--poses]` | 3–5 | the figures in `docs/gallery/`: a scene's top shots and maps, a storyboard's strip, the pose sheet |
+| `npm run gallery -- <scene.json [intent.json ...] \| storyboard.json ...> [--poses]` | 3–5 | the figures in `docs/gallery/`: a scene's top shots and maps (and, with intents after it, its best shot for each), a storyboard's strip, the pose sheet |
 | `npm run build:bin [-- target ...]` | — | the self-contained binaries, with Bun (`dist/`, SHA256SUMS) |
 | `npm run priors [-- --exclude <episode> --out <file>]` | — | measures the camera priors on the annotated film frames (local data) into `src/camera/priors.json`; with `--exclude`, without one episode |
 | `npm run eval [-- --objective liu\|thirds] [--priors <file>]` | — | the scorer (or a baseline) against the annotated film frames (local data, not in the repository); `--priors` scores with other priors (leave one episode out: measured with `--exclude`) |
