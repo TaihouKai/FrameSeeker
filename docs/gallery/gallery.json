@@ -1,5 +1,59 @@
 [
  {
+  "scene": "scenes/beam-clash.json",
+  "moment": {
+   "focus": "dodger",
+   "action_line": "beam",
+   "payoff": "melt",
+   "source": "shooter",
+   "intent": "scale",
+   "may_hide": [
+    "shooter"
+   ]
+  },
+  "shots": [
+   {
+    "total": 0.563,
+    "height_m": 1.17,
+    "pitch_deg": 8,
+    "focal_mm": 14,
+    "aspect": "landscape"
+   },
+   {
+    "total": 0.515,
+    "height_m": 0.98,
+    "pitch_deg": 3,
+    "focal_mm": 14,
+    "aspect": "landscape"
+   },
+   {
+    "total": 0.407,
+    "height_m": 34.58,
+    "pitch_deg": -37,
+    "focal_mm": 28,
+    "aspect": "landscape"
+   }
+  ],
+  "regions": [
+   {
+    "id": "dodger",
+    "kind": "person"
+   },
+   {
+    "id": "beam",
+    "kind": "line"
+   },
+   {
+    "id": "melt",
+    "kind": "damage"
+   },
+   {
+    "id": "tower",
+    "kind": "structure"
+   }
+  ]
+ },
+ {
   "scene": "scenes/classroom-talk.json",
   "moment": {
    "focus": "a",
@@ -10,23 +64,23 @@
   },
   "shots": [
    {
-    "total": 0.895,
-    "height_m": 1.1,
-    "pitch_deg": 14,
+    "total": 0.93,
+    "height_m": 1.17,
+    "pitch_deg": 9,
+    "focal_mm": 35,
+    "aspect": "landscape"
+   },
+   {
+    "total": 0.92,
+    "height_m": 1.25,
+    "pitch_deg": 9,
     "focal_mm": 50,
     "aspect": "landscape"
    },
    {
-    "total": 0.891,
+    "total": 0.767,
     "height_m": 1.23,
-    "pitch_deg": 5,
-    "focal_mm": 50,
-    "aspect": "landscape"
-   },
-   {
-    "total": 0.891,
-    "height_m": 0.7,
-    "pitch_deg": 10,
+    "pitch_deg": 8,
     "focal_mm": 85,
     "aspect": "landscape"
    }
@@ -51,191 +105,10 @@
    {
     "id": "env-blackboard",
     "kind": "environment"
-   }
-  ]
- },
- {
-  "scene": "scenes/rooftop-strike.json",
-  "moment": {
-   "focus": "y",
-   "action_line": "strike",
-   "source": "x",
-   "intent": "action",
-   "must_show": [
-    "x"
-   ]
-  },
-  "shots": [
-   {
-    "total": 0.929,
-    "height_m": 1.43,
-    "pitch_deg": 1,
-    "focal_mm": 85,
-    "aspect": "landscape"
    },
    {
-    "total": 0.883,
-    "height_m": 0.54,
-    "pitch_deg": 24,
-    "focal_mm": 18,
-    "aspect": "portrait"
-   },
-   {
-    "total": 0.877,
-    "height_m": 1.12,
-    "pitch_deg": 9,
-    "focal_mm": 24,
-    "aspect": "portrait"
-   }
-  ],
-  "regions": [
-   {
-    "id": "x",
-    "kind": "person"
-   },
-   {
-    "id": "y",
-    "kind": "person"
-   },
-   {
-    "id": "strike",
-    "kind": "line"
-   }
-  ]
- },
- {
-  "scene": "scenes/beam-clash.json",
-  "moment": {
-   "focus": "dodger",
-   "action_line": "beam",
-   "payoff": "melt",
-   "source": "shooter",
-   "intent": "scale",
-   "may_hide": [
-    "shooter"
-   ]
-  },
-  "shots": [
-   {
-    "total": 0.481,
-    "height_m": 0.75,
-    "pitch_deg": 5,
-    "focal_mm": 14,
-    "aspect": "portrait"
-   },
-   {
-    "total": 0.464,
-    "height_m": 1.03,
-    "pitch_deg": 5,
-    "focal_mm": 24,
-    "aspect": "landscape"
-   },
-   {
-    "total": 0.389,
-    "height_m": 19.51,
-    "pitch_deg": -40,
-    "focal_mm": 18,
-    "aspect": "landscape"
-   }
-  ],
-  "regions": [
-   {
-    "id": "dodger",
-    "kind": "person"
-   },
-   {
-    "id": "beam",
-    "kind": "line"
-   },
-   {
-    "id": "melt",
-    "kind": "damage"
-   },
-   {
-    "id": "tower",
-    "kind": "structure"
-   }
-  ]
- },
- {
-  "scene": "scenes/reference-truss.json",
-  "moment": {
-   "focus": "figure",
-   "action_line": "bolt",
-   "source": "figure",
-   "intent": "scale"
-  },
-  "shots": [
-   {
-    "total": 0.758,
-    "height_m": 20.81,
-    "pitch_deg": -7,
-    "focal_mm": 18,
-    "aspect": "landscape"
-   },
-   {
-    "total": 0.736,
-    "height_m": 4.1,
-    "pitch_deg": 16,
-    "focal_mm": 28,
-    "aspect": "landscape"
-   },
-   {
-    "total": 0.718,
-    "height_m": 3.11,
-    "pitch_deg": 41,
-    "focal_mm": 18,
-    "aspect": "landscape"
-   }
-  ],
-  "regions": [
-   {
-    "id": "figure",
-    "kind": "person"
-   },
-   {
-    "id": "bolt",
-    "kind": "line"
-   },
-   {
-    "id": "gantry",
-    "kind": "structure"
-   }
-  ]
- },
- {
-  "scene": "scenes/street-lookback.json",
-  "moment": {
-   "focus": "p",
-   "intent": "emotion"
-  },
-  "shots": [
-   {
-    "total": 0.856,
-    "height_m": 1.43,
-    "pitch_deg": -2,
-    "focal_mm": 85,
-    "aspect": "landscape"
-   },
-   {
-    "total": 0.853,
-    "height_m": 1.24,
-    "pitch_deg": 8,
-    "focal_mm": 35,
-    "aspect": "landscape"
-   },
-   {
-    "total": 0.848,
-    "height_m": 2.07,
-    "pitch_deg": -14,
-    "focal_mm": 85,
-    "aspect": "landscape"
-   }
-  ],
-  "regions": [
-   {
-    "id": "p",
-    "kind": "person"
+    "id": "env-desk",
+    "kind": "environment"
    }
   ]
  },
@@ -250,23 +123,23 @@
   },
   "shots": [
    {
-    "total": 0.757,
-    "height_m": 0.76,
-    "pitch_deg": 4,
-    "focal_mm": 28,
-    "aspect": "portrait"
-   },
-   {
-    "total": 0.737,
-    "height_m": 0.53,
-    "pitch_deg": 18,
+    "total": 0.774,
+    "height_m": 1.17,
+    "pitch_deg": 6,
     "focal_mm": 18,
     "aspect": "portrait"
    },
    {
-    "total": 0.71,
-    "height_m": 3.7,
-    "pitch_deg": -24,
+    "total": 0.772,
+    "height_m": 1.2,
+    "pitch_deg": 7,
+    "focal_mm": 18,
+    "aspect": "portrait"
+   },
+   {
+    "total": 0.749,
+    "height_m": 1.18,
+    "pitch_deg": 4,
     "focal_mm": 28,
     "aspect": "portrait"
    }
@@ -307,6 +180,137 @@
   ]
  },
  {
+  "scene": "scenes/reference-truss.json",
+  "moment": {
+   "focus": "figure",
+   "action_line": "bolt",
+   "source": "figure",
+   "intent": "scale"
+  },
+  "shots": [
+   {
+    "total": 0.814,
+    "height_m": 0.93,
+    "pitch_deg": 79,
+    "focal_mm": 18,
+    "aspect": "landscape"
+   },
+   {
+    "total": 0.735,
+    "height_m": 8.8,
+    "pitch_deg": 13,
+    "focal_mm": 35,
+    "aspect": "landscape"
+   },
+   {
+    "total": 0.728,
+    "height_m": 2.87,
+    "pitch_deg": 38,
+    "focal_mm": 14,
+    "aspect": "landscape"
+   }
+  ],
+  "regions": [
+   {
+    "id": "figure",
+    "kind": "person"
+   },
+   {
+    "id": "bolt",
+    "kind": "line"
+   },
+   {
+    "id": "gantry",
+    "kind": "structure"
+   }
+  ]
+ },
+ {
+  "scene": "scenes/rooftop-strike.json",
+  "moment": {
+   "focus": "y",
+   "action_line": "strike",
+   "source": "x",
+   "intent": "action",
+   "must_show": [
+    "x"
+   ]
+  },
+  "shots": [
+   {
+    "total": 0.903,
+    "height_m": 1.24,
+    "pitch_deg": 2,
+    "focal_mm": 85,
+    "aspect": "landscape"
+   },
+   {
+    "total": 0.899,
+    "height_m": 1.02,
+    "pitch_deg": 9,
+    "focal_mm": 24,
+    "aspect": "portrait"
+   },
+   {
+    "total": 0.887,
+    "height_m": 1.2,
+    "pitch_deg": -1,
+    "focal_mm": 35,
+    "aspect": "landscape"
+   }
+  ],
+  "regions": [
+   {
+    "id": "x",
+    "kind": "person"
+   },
+   {
+    "id": "y",
+    "kind": "person"
+   },
+   {
+    "id": "strike",
+    "kind": "line"
+   }
+  ]
+ },
+ {
+  "scene": "scenes/street-lookback.json",
+  "moment": {
+   "focus": "p",
+   "intent": "emotion"
+  },
+  "shots": [
+   {
+    "total": 0.883,
+    "height_m": 1.18,
+    "pitch_deg": 10,
+    "focal_mm": 35,
+    "aspect": "landscape"
+   },
+   {
+    "total": 0.877,
+    "height_m": 1.19,
+    "pitch_deg": 10,
+    "focal_mm": 50,
+    "aspect": "landscape"
+   },
+   {
+    "total": 0.874,
+    "height_m": 1.19,
+    "pitch_deg": 9,
+    "focal_mm": 85,
+    "aspect": "landscape"
+   }
+  ],
+  "regions": [
+   {
+    "id": "p",
+    "kind": "person"
+   }
+  ]
+ },
+ {
   "scene": "scenes/ward-pods.json",
   "moment": {
    "focus": "girl",
@@ -317,25 +321,25 @@
   },
   "shots": [
    {
-    "total": 0.899,
-    "height_m": 0.32,
-    "pitch_deg": 12,
-    "focal_mm": 85,
+    "total": 0.762,
+    "height_m": 1.17,
+    "pitch_deg": -2,
+    "focal_mm": 50,
     "aspect": "landscape"
    },
    {
-    "total": 0.781,
-    "height_m": 0.45,
-    "pitch_deg": 7,
-    "focal_mm": 85,
-    "aspect": "portrait"
+    "total": 0.742,
+    "height_m": 1.18,
+    "pitch_deg": 10,
+    "focal_mm": 35,
+    "aspect": "landscape"
    },
    {
-    "total": 0.707,
-    "height_m": 2.67,
-    "pitch_deg": -11,
-    "focal_mm": 50,
-    "aspect": "portrait"
+    "total": 0.742,
+    "height_m": 1.22,
+    "pitch_deg": 9,
+    "focal_mm": 35,
+    "aspect": "landscape"
    }
   ],
   "regions": [
@@ -348,11 +352,27 @@
     "kind": "person"
    },
    {
+    "id": "base1",
+    "kind": "structure"
+   },
+   {
     "id": "base2",
     "kind": "structure"
    },
    {
+    "id": "base3",
+    "kind": "structure"
+   },
+   {
+    "id": "pod1",
+    "kind": "structure"
+   },
+   {
     "id": "pod2",
+    "kind": "structure"
+   },
+   {
+    "id": "pod3",
     "kind": "structure"
    },
    {
@@ -362,122 +382,10 @@
    {
     "id": "env-wall",
     "kind": "environment"
-   }
-  ]
- },
- {
-  "storyboard": "storyboards/sprain.json",
-  "notes": [],
-  "panels": [
-   {
-    "beat": "放学路上，小遥追着公交车跑过路口，脚下一滑，整个人摔在人行道上。",
-    "intent": {
-     "subject": "a",
-     "convey": [
-      {
-       "what": "scale",
-       "who": "a",
-       "against": "bus"
-      }
-     ],
-     "why": "She is the one pitching forward mid-fall while chasing the bus."
-    },
-    "shot": {
-     "total": 0.945,
-     "height_m": 2.81,
-     "pitch_deg": -3,
-     "focal_mm": 85,
-     "aspect": "landscape"
-    },
-    "prefs": {
-     "a against bus": 1
-    }
    },
    {
-    "beat": "她咬着牙想站起来，右脚踝却一阵钻心的疼。",
-    "intent": {
-     "subject": "a",
-     "convey": [
-      {
-       "what": "face",
-       "who": "a"
-      },
-      {
-       "what": "vulnerable",
-       "who": "a"
-      }
-     ],
-     "why": "Her face shows the pain that stops her from getting up."
-    },
-    "shot": {
-     "total": 0.859,
-     "height_m": 2.07,
-     "pitch_deg": -30,
-     "focal_mm": 85,
-     "aspect": "landscape"
-    },
-    "prefs": {
-     "face: a": 0.9520048708066371,
-     "vulnerable: a": 0.926351351534583,
-     "180°: a–b as in panel 1": 1,
-     "30°: a new shot of a after panel 1": 1
-    }
-   },
-   {
-    "beat": "右脚踝肿得连鞋都快穿不上了。",
-    "intent": {
-     "subject": "a",
-     "convey": [
-      {
-       "what": "detail",
-       "who": "a",
-       "part": "right_foot"
-      }
-     ],
-     "why": "The swollen ankle is the injury the whole moment turns on."
-    },
-    "shot": {
-     "total": 0.986,
-     "height_m": 0.24,
-     "pitch_deg": -2,
-     "focal_mm": 85,
-     "aspect": "landscape"
-    },
-    "prefs": {
-     "a's right_foot": 0.999137987852782
-    }
-   },
-   {
-    "beat": "阿凉蹲下来，看了看她的脚，叹了口气：「别逞强了，我背你。」",
-    "intent": {
-     "subject": "b",
-     "convey": [
-      {
-       "what": "together",
-       "who": [
-        "b",
-        "a"
-       ]
-      },
-      {
-       "what": "face",
-       "who": "b"
-      }
-     ],
-     "why": "He gives in and offers to carry her, the story's turn."
-    },
-    "shot": {
-     "total": 0.797,
-     "height_m": 0.25,
-     "pitch_deg": 34,
-     "focal_mm": 50,
-     "aspect": "landscape"
-    },
-    "prefs": {
-     "b + a together": 1,
-     "face: b": 0.5661353032405284,
-     "180°: a–b as in panel 1": 1
-    }
+    "id": "env-floor",
+    "kind": "environment"
    }
   ]
  },
@@ -504,11 +412,11 @@
      ]
     },
     "shot": {
-     "total": 0.904,
-     "height_m": 1.23,
-     "pitch_deg": -6,
-     "focal_mm": 50,
-     "aspect": "landscape"
+     "total": 0.889,
+     "height_m": 1.57,
+     "pitch_deg": -4,
+     "focal_mm": 85,
+     "aspect": "portrait"
     },
     "prefs": {
      "ken + xue together": 1
@@ -531,9 +439,9 @@
      ]
     },
     "shot": {
-     "total": 0.991,
-     "height_m": 1.29,
-     "pitch_deg": -36,
+     "total": 0.987,
+     "height_m": 0.34,
+     "pitch_deg": 9,
      "focal_mm": 50,
      "aspect": "portrait"
     },
@@ -558,15 +466,14 @@
      ]
     },
     "shot": {
-     "total": 0.818,
-     "height_m": 1.09,
-     "pitch_deg": 4,
-     "focal_mm": 50,
+     "total": 0.885,
+     "height_m": 1.18,
+     "pitch_deg": 5,
+     "focal_mm": 18,
      "aspect": "landscape"
     },
     "prefs": {
-     "xue sees ken": 1,
-     "180°: ken–xue as in panel 1": 1
+     "xue sees ken": 1
     }
    },
    {
@@ -585,14 +492,130 @@
      ]
     },
     "shot": {
-     "total": 0.904,
-     "height_m": 1.12,
-     "pitch_deg": -6,
-     "focal_mm": 50,
+     "total": 0.91,
+     "height_m": 1.14,
+     "pitch_deg": 1,
+     "focal_mm": 24,
      "aspect": "portrait"
     },
     "prefs": {
      "alone: xue": 1
+    }
+   }
+  ]
+ },
+ {
+  "storyboard": "storyboards/sprain.json",
+  "notes": [],
+  "panels": [
+   {
+    "beat": "放学路上，小遥追着公交车跑过路口，脚下一滑，整个人摔在人行道上。",
+    "intent": {
+     "subject": "a",
+     "convey": [
+      {
+       "what": "scale",
+       "who": "a",
+       "against": "bus"
+      }
+     ],
+     "why": "She is the one pitching forward mid-fall while chasing the bus."
+    },
+    "shot": {
+     "total": 0.952,
+     "height_m": 1.2,
+     "pitch_deg": 5,
+     "focal_mm": 85,
+     "aspect": "landscape"
+    },
+    "prefs": {
+     "a against bus": 1
+    }
+   },
+   {
+    "beat": "她咬着牙想站起来，右脚踝却一阵钻心的疼。",
+    "intent": {
+     "subject": "a",
+     "convey": [
+      {
+       "what": "face",
+       "who": "a"
+      },
+      {
+       "what": "vulnerable",
+       "who": "a"
+      }
+     ],
+     "why": "Her face shows the pain that stops her from getting up."
+    },
+    "shot": {
+     "total": 0.842,
+     "height_m": 2.1,
+     "pitch_deg": -35,
+     "focal_mm": 85,
+     "aspect": "landscape"
+    },
+    "prefs": {
+     "face: a": 0.8905310602070874,
+     "vulnerable: a": 0.9681815401735915,
+     "180°: a–b as in panel 1": 1,
+     "30°: a new shot of a after panel 1": 1
+    }
+   },
+   {
+    "beat": "右脚踝肿得连鞋都快穿不上了。",
+    "intent": {
+     "subject": "a",
+     "convey": [
+      {
+       "what": "detail",
+       "who": "a",
+       "part": "right_foot"
+      }
+     ],
+     "why": "The swollen ankle is the injury the whole moment turns on."
+    },
+    "shot": {
+     "total": 0.968,
+     "height_m": 0.27,
+     "pitch_deg": -2,
+     "focal_mm": 85,
+     "aspect": "landscape"
+    },
+    "prefs": {
+     "a's right_foot": 1
+    }
+   },
+   {
+    "beat": "阿凉蹲下来，看了看她的脚，叹了口气：「别逞强了，我背你。」",
+    "intent": {
+     "subject": "b",
+     "convey": [
+      {
+       "what": "together",
+       "who": [
+        "b",
+        "a"
+       ]
+      },
+      {
+       "what": "face",
+       "who": "b"
+      }
+     ],
+     "why": "He gives in and offers to carry her, the story's turn."
+    },
+    "shot": {
+     "total": 0.587,
+     "height_m": 0.22,
+     "pitch_deg": 19,
+     "focal_mm": 85,
+     "aspect": "landscape"
+    },
+    "prefs": {
+     "b + a together": 1,
+     "face: b": 0.24492147689474736,
+     "180°: a–b as in panel 1": 1
     }
    }
   ]

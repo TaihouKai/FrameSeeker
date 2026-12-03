@@ -62,10 +62,10 @@ A three-sentence story, four pictures:
 
 | Panel | The instant (the LLM's beat) | What it must convey (the LLM's intent) | What the camera search found | Score |
 |---|---|---|---|---|
-| 1 | she slips chasing the bus | `scale(her, against: bus)` | a long lens (85 mm) down the street: the bus big, the two of them small | 0.945 |
-| 2 | she tries to get up, in pain | `face(her)`, `vulnerable(her)` | a high angle (30° down) on her bowed face | 0.859 |
-| 3 | the swollen ankle | `detail(her, right_foot)` | an insert: the camera 24 cm off the ground, her hand on the ankle | 0.986 |
-| 4 | he crouches: "I'll carry you" | `together(him, her)`, `face(him)` | from the ground, looking up at him past her shoulder | 0.797 |
+| 1 | she slips chasing the bus | `scale(her, against: bus)` | a long lens (85 mm) down the street: the bus big, the two of them small | 0.952 |
+| 2 | she tries to get up, in pain | `face(her)`, `vulnerable(her)` | a high angle (35° down) on her bowed head | 0.842 |
+| 3 | the swollen ankle | `detail(her, right_foot)` | an insert: the camera 27 cm off the ground, on the ankle | 0.968 |
+| 4 | he crouches: "I'll carry you" | `together(him, her)`, `face(him)` | from the ground (22 cm), looking up at him past her; his face half turned away | 0.587 |
 
 The language model chose the ankle insert itself. The storyboard is saved
 ([`storyboards/sprain.json`](../storyboards/sprain.json)); given back, it replays the strip with no language model,
@@ -84,10 +84,10 @@ deterministically.
 
 | Panel | Intent | Score | |
 |---|---|---|---|
-| 1 | `together(Ken, Xue)` | 0.904 | over her shoulder: he says it lightly, she sits across the room |
-| 2 | `detail(Xue, hands)` | 0.991 | the hands gripping the skirt: an insert the LLM chose itself |
-| 3 | `sees(Xue → Ken)` | 0.818 | over her shoulder again, the same side of the line: Ken at the door, thumb up |
-| 4 | `alone(Xue)` | 0.904 | she sits alone in the emptied room |
+| 1 | `together(Ken, Xue)` | 0.889 | over her shoulder: he says it lightly, she sits across the room |
+| 2 | `detail(Xue, hands)` | 0.987 | the hands gripping the skirt: an insert the LLM chose itself |
+| 3 | `sees(Xue → Ken)` | 0.885 | the same side of the line: Ken at the door, thumb up, and Xue across the room in one frame |
+| 4 | `alone(Xue)` | 0.910 | she sits alone in the emptied room |
 
 The language model's first storyboard paired a face with something no single camera could also serve:
 `together(Ken, Xue)` with `face(Ken)` while they sat 3 m apart (0.306), and `alone(Xue)` with `face(Xue)` (0.374). The
@@ -445,10 +445,11 @@ What it learned, as requirements for the next renderer:
   only kept on one side of the line and apart by 30°.
 - **Light and leading lines** are not modelled.
 - **Only anime** has been measured so far.
-- **The search finds rare shots by luck.** A shot that few random cameras can make (a face read past someone's
-  shoulder from the ground, a hand on a lap) is found only by the local refinement, so whether it is found depends on
-  the random cameras: across six seeds, the last panel of the strip in §1.1 scores between 0.31 and 0.75. The figures
-  in §1.1 and Appendix A are from one run.
+- **Rare shots still depend on the search's random cameras.** A shot few random cameras can make (a face read past
+  someone close in front of it) is found only from a start near it. Three times the random cameras (12 000, affordable
+  since the ray casting has a bounding volume hierarchy) raised the worst of six seeds from 0.31 to 0.59 on the last
+  panel of the strip in §1.1, and from 0.79 to 0.82 on average over every panel and scene in this report; the best
+  stays near 0.75. The figures are from one run.
 
 ---
 
