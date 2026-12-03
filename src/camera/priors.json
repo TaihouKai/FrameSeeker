@@ -1,0 +1,227 @@
+{
+ "measured": "11 episodes, 160 reference shots",
+ "priors": [
+  {
+   "term": "tilt",
+   "quantity": "pitch",
+   "edges": [
+    -90,
+    -45,
+    -20,
+    -5,
+    5,
+    20,
+    30,
+    90
+   ],
+   "skip": [],
+   "note": "160 reference shots against 210982 valid random cameras of the search's sampler on the same rebuilt scenes",
+   "strata": [
+    {
+     "centres": [
+      -63.9621,
+      -30.9059,
+      -10.7414,
+      0.0948,
+      10.4217,
+      23.3676,
+      32.7887
+     ],
+     "films": [
+      3,
+      8,
+      20,
+      101,
+      26,
+      2,
+      0
+     ],
+     "random": [
+      29091,
+      20846,
+      32443,
+      106049,
+      18905,
+      3183,
+      465
+     ]
+    }
+   ]
+  },
+  {
+   "term": "roll",
+   "quantity": "roll",
+   "edges": [
+    0,
+    3,
+    8,
+    15
+   ],
+   "skip": [],
+   "note": "160 reference shots against 210982 valid random cameras of the search's sampler on the same rebuilt scenes",
+   "strata": [
+    {
+     "centres": [
+      0.071,
+      5.2588,
+      11.504
+     ],
+     "films": [
+      158,
+      0,
+      2
+     ],
+     "random": [
+      182452,
+      10096,
+      18434
+     ]
+    }
+   ]
+  },
+  {
+   "term": "height",
+   "quantity": "camera_height",
+   "edges": [
+    0,
+    0.6,
+    1,
+    1.4,
+    1.8,
+    2.5,
+    4,
+    1000000000
+   ],
+   "skip": [
+    "scale",
+    "insert"
+   ],
+   "note": "145 reference shots against 190763 valid random cameras of the search's sampler on the same rebuilt scenes",
+   "strata": [
+    {
+     "centres": [
+      0.45,
+      0.807,
+      1.1849,
+      1.6104,
+      1.9699,
+      3.2967,
+      14.3056
+     ],
+     "films": [
+      3,
+      16,
+      82,
+      30,
+      7,
+      5,
+      2
+     ],
+     "random": [
+      18769,
+      27860,
+      24184,
+      28126,
+      15108,
+      8500,
+      68216
+     ]
+    }
+   ]
+  },
+  {
+   "term": "face",
+   "quantity": "face_angle",
+   "edges": [
+    0,
+    30,
+    60,
+    100,
+    140,
+    180
+   ],
+   "skip": [
+    "insert"
+   ],
+   "note": "160 reference shots against 210982 valid random cameras of the search's sampler on the same rebuilt scenes",
+   "strata": [
+    {
+     "centres": [
+      15.0435,
+      44.915,
+      79.793,
+      119.8757,
+      159.7692
+     ],
+     "films": [
+      91,
+      23,
+      27,
+      3,
+      16
+     ],
+     "random": [
+      36974,
+      36915,
+      46792,
+      45922,
+      44379
+     ]
+    }
+   ]
+  },
+  {
+   "term": "lead_room",
+   "quantity": "lead",
+   "edges": [
+    -1000000000,
+    0,
+    1000000000
+   ],
+   "by": {
+    "quantity": "lead_across",
+    "edges": [
+     0,
+     0.8,
+     1
+    ]
+   },
+   "skip": [
+    "insert"
+   ],
+   "note": "120 reference shots against 41081 valid random cameras of the search's sampler on the same rebuilt scenes",
+   "strata": [
+    {
+     "at": 0.4781,
+     "centres": [
+      -0.1578,
+      0.1645
+     ],
+     "films": [
+      31,
+      58
+     ],
+     "random": [
+      11316,
+      10778
+     ]
+    },
+    {
+     "at": 0.9319,
+     "centres": [
+      -0.1898,
+      0.1908
+     ],
+     "films": [
+      6,
+      25
+     ],
+     "random": [
+      9365,
+      9622
+     ]
+    }
+   ]
+  }
+ ]
+}

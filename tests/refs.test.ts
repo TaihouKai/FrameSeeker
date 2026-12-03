@@ -3,7 +3,8 @@ import { rebuild, REF_H, REF_W, type RefFrame } from '../src/eval/refs.ts';
 import { solve } from '../src/scene/solve.ts';
 import { frame, project, type Cam } from '../src/camera/camera.ts';
 import { KP } from '../src/shared/skeleton.ts';
-import { ACTION_SCALES, faceScore, shotScaleScore } from '../src/camera/score.ts';
+import { ACTION_SCALES, shotScaleScore } from '../src/camera/score.ts';
+import { PRIORS, priorScore } from '../src/camera/priors.ts';
 import type { Scene } from '../src/scene/types.ts';
 
 describe('reference rebuild (single-view metrology)', () => {
@@ -57,6 +58,7 @@ describe('reference rebuild (single-view metrology)', () => {
   });
 
   it('RF3 face angle (measured on the dev shots): the front best; three quarters from behind the rarest; a back still a choice, never zero', () => {
+    const faceScore = (x: number) => priorScore(PRIORS.priors.find((p) => p.term === 'face')!, { face_angle: x });
     expect(faceScore(0)).toBe(1);
     expect(faceScore(15)).toBe(1);
     const front = faceScore(10), profile = faceScore(80), threeQuarterBack = faceScore(120), back = faceScore(175);

@@ -266,21 +266,31 @@ from measured data:
 - **framing, foreshortening** of the action line, **occlusion** of the subject by nearer people or glass (Bares et al.
   2000), **mergers**.
 
-The remaining terms are **likelihood-ratio priors** measured on the reference shots of §4. A random camera already
-favours some configurations (most random cameras see a person's front or profile, few look straight down), so a
-term is the frequency among directors' shots divided by the frequency among the search's own random cameras, and
-square-rooted because these quantities are correlated with other terms:
+The remaining terms are **camera priors**, one rule for every quantity the search varies. A random camera already
+favours some configurations (most random cameras see a person's front or profile, few look straight down), so each
+quantity is binned, the reference shots of §4 and the search's own valid random cameras on the same rebuilt scenes
+are counted in each bin, and a bin scores the ratio of the two frequencies (half a count added to each),
+square-rooted because these quantities are correlated with other terms, over the best bin; piecewise linear between
+the bins' centres. The counts are measured by one script (`npm run priors`), not written by hand; on 160 reference
+shots from eleven episodes:
 
-- **face angle**: how often reference shots show the front, a profile, three quarters from behind and the back
-  (117 shots);
-- **camera tilt**: near top-down shots (over 45° down) are 2 of 88 reference shots against 13% of random cameras;
-  other tilts are as common as chance, or too rare among random cameras to judge;
-- **camera height**: 84 of 149 reference shots (scale shots left out) have the camera 1–1.4 m above the ground, where
-  random cameras would put 23; under 0.6 m, 3 against 17; over 4 m, 2 against 49. Films keep the camera near a
-  standing person's chest-to-eye height and change the angle from there;
-- **lead room**: random cameras put an off-centre head on either side equally; directors keep the space ahead of the
-  face in 28 of 34 such shots when the face is near profile and 54 of 83 otherwise, so the wrong side scores
-  √0.23 and √0.54 respectively.
+| Quantity | What directors do, against random cameras |
+|---|---|
+| **camera height** (scale shots and inserts left out) | 82 of 145 shots at 1–1.4 m, where random cameras would put 18; under 0.6 m, 3 against 14; over 4 m, 2 against 52. Films keep the camera near a standing person's chest-to-eye height and change the angle from there |
+| **tilt** | looking slightly up (5–20°) is the most common against chance; looking down over 45°, 3 of 160 against 22 |
+| **roll** | 158 of 160 shots level (under 3°), where random cameras would put 138; the other two at about 20°. A rolled horizon is a choice films rarely make |
+| **face angle** | the front most, three quarters from behind least (3 against 35), a back in between (16 against 34) |
+| **lead room** (a head off centre: which side the space is on) | the space ahead of the face in 25 of 31 such shots when the face is near profile and 58 of 89 otherwise; random cameras put it on either side equally |
+
+Two rules keep the priors honest. **Every quantity the search varies is judged**, by a measured prior or a stated
+reason (a test checks this against the sampler): the roll had no prior until this was made a rule, and a third of the
+search's shots came out a few degrees off level, which films almost never are. The focal length has no prior because
+it cannot be measured on these references (none could be recovered from vanishing points); its effects are judged
+through foreshortening and subject size. **A prior's bins stay within what the sampler reaches**, and the local
+refinement stays there too: a bin no random camera falls in has no ratio.
+
+Rare choices are therefore rare in the search's shots as in films. Reaching for one on purpose (a low angle, a back,
+a tilted horizon) is the intent layer's job (§3.2), as a preference that outweighs the prior.
 
 **Rules the data did not support are removed.** "Never crop the subject at a joint" (Katz 1991) was a term until the
 reference shots showed, within each shot scale, a joint at the frame's edge as often as random cameras put one there.
@@ -355,14 +365,19 @@ left, the change was checked by leave-one-episode-out cross-validation (each tab
 is tested on): 75 / 119 in the top 5% against 72 / 119 for the version before, no episode worse. Five variants were
 tried and the best kept, so that gain is somewhat optimistic.
 
-Three more episodes have since joined the development set, and the camera-height and lead-room priors were measured
-on all eleven. In sample, for reference only:
+Three more episodes have since joined the development set, and the priors of §3.4 were measured on all eleven,
+with one rule for every quantity (before, each was a table written from its own count). In sample, for reference,
+and with each episode scored by priors measured on the other ten (leave one episode out):
 
-| On all 163 rebuilt shots (164 annotated, 1 rebuild failure) | FrameSeeker | Liu et al. | Thirds |
-|---|---|---|---|
-| Director's camera in the top 5% | 107 (66%) | 24 (15%) | 15 (9%) |
-| Median percentile | 98% | 61% | 70% |
-| Director's camera among the search's top 3 | 53 | 12 | 9 |
+| On all 163 rebuilt shots (164 annotated, 1 rebuild failure) | FrameSeeker | FrameSeeker, leave one episode out | Liu et al. | Thirds |
+|---|---|---|---|---|
+| Director's camera in the top 5% | 109 (67%) | 109 (67%) | 23 (14%) | 15 (9%) |
+| Median percentile | 98% | 98% | 61% | 71% |
+| Director's camera among the search's top 3 | 49 | 52 | 12 | 5 |
+
+The hand-written tables they replaced gave 107 in the top 5% and 53 in the top 3, in sample; no episode differs by
+more than one shot. The top 3 moves by a few shots between runs that differ only in the search's random cameras
+(49 and 52 above), so it is reported but not compared on.
 
 **The current version has no held-out measurement of its own yet.**
 
@@ -430,6 +445,10 @@ What it learned, as requirements for the next renderer:
   only kept on one side of the line and apart by 30°.
 - **Light and leading lines** are not modelled.
 - **Only anime** has been measured so far.
+- **The search finds rare shots by luck.** A shot that few random cameras can make (a face read past someone's
+  shoulder from the ground, a hand on a lap) is found only by the local refinement, so whether it is found depends on
+  the random cameras: across six seeds, the last panel of the strip in §1.1 scores between 0.31 and 0.75. The figures
+  in §1.1 and Appendix A are from one run.
 
 ---
 

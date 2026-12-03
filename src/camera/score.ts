@@ -6,83 +6,26 @@ import { frame, inFrame, pitch, project, ray, screenSegment, SIZE, type Aspect, 
 import { KP } from '../shared/skeleton.ts';
 import { partPoints, type BodyPart, type Intent, type Solved, type SolvedActor } from '../scene/index.ts';
 import { composition, type Line2D, type Region2D } from './composition2d.ts';
+import { PRIORS, priorTerms, type Lift, type Priors } from './priors.ts';
 
-export const TERMS = ['composition', 'foreshortening', 'scale', 'sky', 'framing', 'subject_size', 'face', 'tilt', 'height', 'lead_room', 'overlap', 'aspect', 'merger'] as const;
+export const TERMS = ['composition', 'foreshortening', 'scale', 'sky', 'framing', 'subject_size', 'face', 'tilt', 'roll', 'height', 'lead_room', 'overlap', 'aspect', 'merger'] as const;
 export type Term = typeof TERMS[number];
 
 /** Weights by intent (starting values). */
 export const WEIGHTS: Record<Intent, Record<Term, number>> = {
-  scale:   { composition: 3.5, foreshortening: 3, scale: 4, sky: 2, framing: 1.5, subject_size: 2, face: 0.5, tilt: 1, height: 0, lead_room: 1, overlap: 1, aspect: 0.5, merger: 1 },
-  action:  { composition: 4.5, foreshortening: 3, scale: 1, sky: 0.5, framing: 1, subject_size: 2, face: 1.5, tilt: 1.5, height: 1.5, lead_room: 1.5, overlap: 1.5, aspect: 0.5, merger: 1 },
-  emotion: { composition: 2.5, foreshortening: 1, scale: 0, sky: 0, framing: 0.5, subject_size: 3, face: 3, tilt: 2, height: 2, lead_room: 1, overlap: 0.5, aspect: 0.5, merger: 1.5 },
-  reveal:  { composition: 2.5, foreshortening: 2, scale: 2, sky: 1, framing: 1, subject_size: 2, face: 1.5, tilt: 1.5, height: 1.5, lead_room: 1, overlap: 1, aspect: 0.5, merger: 1 },
+  scale:   { composition: 3.5, foreshortening: 3, scale: 4, sky: 2, framing: 1.5, subject_size: 2, face: 0.5, tilt: 1, roll: 1, height: 0, lead_room: 1, overlap: 1, aspect: 0.5, merger: 1 },
+  action:  { composition: 4.5, foreshortening: 3, scale: 1, sky: 0.5, framing: 1, subject_size: 2, face: 1.5, tilt: 1.5, roll: 1.5, height: 1.5, lead_room: 1.5, overlap: 1.5, aspect: 0.5, merger: 1 },
+  emotion: { composition: 2.5, foreshortening: 1, scale: 0, sky: 0, framing: 0.5, subject_size: 3, face: 3, tilt: 2, roll: 2, height: 2, lead_room: 1, overlap: 0.5, aspect: 0.5, merger: 1.5 },
+  reveal:  { composition: 2.5, foreshortening: 2, scale: 2, sky: 1, framing: 1, subject_size: 2, face: 1.5, tilt: 1.5, roll: 1.5, height: 1.5, lead_room: 1, overlap: 1, aspect: 0.5, merger: 1 },
 };
 
-/**
- * Camera tilt (pitch in degrees, + up): all 88 rebuilt dev shots (the pitch estimated by hand where the horizon is out
- * of frame — those are the steep ones; leaving them out biased an earlier count against high angles) over the valid
- * random cameras of the search's sampler on the same scenes (117 184), half a count added per bin. Only one bin has
- * evidence: looking down over 45° (near top-down), 2 of 88 shots against 12.7% of random cameras (11 expected) →
- * 0.21 of the rest. Down 20–45° is as common as chance (8 vs 8.0 expected); looking up over 30° is too rare among
- * random cameras (0.3%, 0.26 shots expected) for 0 of 88 to mean anything, so it is not judged. Piecewise linear
- * between the bin centres (-67.5° and -37.5°), as FACE_BINS.
- */
-export const TILT_BINS: [pitch: number, score: number][] = [[-67.5, 0.2], [-37.5, 1]];
-/**
- * Camera height above the ground, the same way: the 149 rebuilt reference shots that are not scale shots (camera height
- * not clamped) over the search sampler's valid random cameras on the same scenes (196 539), half a count added per bin
- * (experiments/height/count.mts, local). Films keep the camera at 1–1.4 m (84 shots against 22.8 expected) and a little
- * above (1.4–1.8 m: 31 against 20.3); rarely on the ground (0–0.6 m: 3 against 16.6) and almost never above 4 m (2
- * against 48.9). The square root of the ratio to the best bin, as the height is correlated with the tilt; 1.8–4 m
- * merged (13 against 18.1). Flat over 1–1.4 m (one bin: films spread evenly across it, so the other terms choose
- * the height there), else piecewise linear between bin centres. The people of the reference shots are taken to be 1.6 m. Not used for scale shots, which
- * have their own height rule (a low camera under something big), nor for inserts.
- */
-export const HEIGHT_BINS: [metres: number, score: number][] = [[0.3, 0.24], [0.8, 0.45], [1, 1], [1.4, 1], [1.6, 0.65], [2.9, 0.45], [6, 0.12]];
-export function heightScore(h: number): number {
-  const B = HEIGHT_BINS;
-  if (h <= B[0][0]) return B[0][1];
-  for (let i = 1; i < B.length; i++) if (h <= B[i][0]) return B[i - 1][1] + (B[i][1] - B[i - 1][1]) * (h - B[i - 1][0]) / (B[i][0] - B[i - 1][0]);
-  return B[B.length - 1][1];
-}
-/**
- * Lead room (look room, Mascelli): an off-centre head with the frame's space ahead of where it faces, not behind it.
- * Measured like the tables above (`experiments/lead/count.mts`, 144 reference shots against the search's 152 274
- * valid random cameras on the same scenes). Random cameras put the head on either side equally (49–51%). Directors
- * keep the space ahead in 28 of 34 off-centre shots where the face is near profile (|sin| of the face angle ≥ 0.8)
- * and in 54 of 83 where it is turned toward or away from the camera: a wrong side is 6.5/28.5 = 0.23 and
- * 29.5/54.5 = 0.54 as likely as the right one (half a count added). Square root, as the term is correlated with the
- * face angle; how far off centre the head is belongs to the composition term, so the right side and the centre both
- * score 1 and the wrong side reaches its score at a tenth of the half-frame. (Before: a hand formula,
- * 0.5 + side × offset, that gave 0 to 9 of the 160 reference shots.)
- */
-export const LEAD_WRONG: [across: number, score: number][] = [[0.7, Math.sqrt(29.5 / 54.5)], [0.9, Math.sqrt(6.5 / 28.5)]];
-/** `lead`: facing across the frame (sign) × the head's offset toward the other side (1 = at the edge, all ahead). */
-export function leadScore(lead: number, across: number): number {
-  const [[a0, s0], [a1, s1]] = LEAD_WRONG;
-  const wrong = across <= a0 ? s0 : across >= a1 ? s1 : s0 + (s1 - s0) * (across - a0) / (a1 - a0);
-  return 1 - (1 - wrong) * Math.min(1, Math.max(0, -lead) / 0.1);
-}
-export function tiltScore(pitchDeg: number): number {
-  const [[a, sa], [b, sb]] = TILT_BINS;
-  return pitchDeg <= a ? sa : pitchDeg >= b ? sb : sa + (sb - sa) * (pitchDeg - a) / (b - a);
-}
+/** A head this far off the frame's centre (of its width) has a side for lead room. */
+export const LEAD_OFF_CENTRE = 0.05;
 
 /** A scale shot: the person small against what is big ([zero, full, full, zero], person height / frame height). */
 const SCALE_SIZE: [number, number, number, number] = [0.02, 0.05, 0.22, 0.4];
 /** An establishing shot with nothing big in it: extreme long to long shot (XLS 0.45 – LS 0.92 by SHOT_SCALES). */
 const WIDE_SIZE: [number, number, number, number] = [0.015, 0.2, 1.0, 1.6];
-/**
- * Face angle (0 = towards the camera, 180 = the back): the 117 scored dev shots (8 episodes) over the valid random
- * cameras of the search's sampler on the same scenes, half a count per bin, normalized by the front bin:
- * 0–30° 69 shots vs 20.2 expected; 30–60° 15 vs 20.4 → 0.23; 60–100° 15 vs 26.0 → 0.17; 100–140° 3 vs 25.8 → 0.04;
- * 140–180° 15 vs 24.6 → 0.18 (a back is a choice films make; three quarters from behind almost never). Tempered
- * (square root): the face angle is correlated with other terms (shot scale, lead room), and the raw ratios counted
- * that twice: under leave-one-episode-out cross-validation the raw table lost 9 shots of 119, the tempered one gained
- * 3 with no episode worse (§6.6.11). Piecewise linear between the bin centres. (Before: 43 shots over a uniform
- * camera, [[30, 1], [80, 0.44], [140, 0.22]].)
- */
-export const FACE_BINS: [angle: number, score: number][] = [[15, 1], [45, 0.48], [80, 0.42], [120, 0.2], [160, 0.42]];
 /**
  * How much more often directors show a person from behind while that person grieves, holds back what they feel or
  * walks away, than in everyday talk in the same episodes: 34 of 117 shots against 19 of 126 (29% against 15%; every
@@ -90,25 +33,6 @@ export const FACE_BINS: [angle: number, score: number][] = [[15, 1], [45, 0.48],
  * shot labelled blind twice; permutation over passages p 0.005). A minority choice even then.
  */
 export const BACK_LIFT = (34 / 117) / (19 / 126);
-/** The back bin's share among the reference shots the face table was counted on (140–180°: 15 of 117). */
-const BACK_SHARE = 15 / 117;
-/**
- * The face table with the back's share multiplied by `lift` (the other bins' shares shrink to keep the total, so
- * only the back bin's score moves, by √(lift·(1 − d)/(1 − lift·d)), tempered like the table).
- */
-export function faceBins(lift = 1): [number, number][] {
-  if (lift === 1) return FACE_BINS;
-  const d = Math.min(lift * BACK_SHARE, 0.99);
-  const k = Math.sqrt((d / BACK_SHARE) * (1 - BACK_SHARE) / (1 - d));
-  return FACE_BINS.map(([a, s], i) => [a, i === FACE_BINS.length - 1 ? Math.min(1, s * k) : s]);
-}
-export function faceScore(angle: number, bins: [number, number][] = FACE_BINS): number {
-  const b = bins;
-  if (angle <= b[0][0]) return b[0][1];
-  if (angle >= b[b.length - 1][0]) return b[b.length - 1][1];
-  const i = b.findIndex((x) => x[0] > angle) - 1;
-  return b[i][1] + (b[i + 1][1] - b[i][1]) * (angle - b[i][0]) / (b[i + 1][0] - b[i][0]);
-}
 /**
  * Shot scale as films use it: Cutting 2015 (Art & Perception), 13 956 frames from 48 popular films, 1935–2010:
  * XLS 8%, LS 14%, MLS 24%, MS 30%, MCU 16%, CU 6%, XCU 1%. Score = the scale's frequency over the most common (MS).
@@ -154,12 +78,16 @@ export interface Ctx {
   must: { id: string; points: V3[] }[];
   /** owners that may block nothing important (the focus itself, the payoff) */
   thin: Prim[];
-  /** the face table for this shot's focus */
-  faceBins: [number, number][];
+  /** the camera priors (priors.ts), and the face table's back bin raised for a withdrawn focus */
+  priors: Priors;
+  lift?: Lift;
 }
 
-/** backLift: the focus's back is shown this many times as often as the face table says (BACK_LIFT; 1: the table). */
-export function context(solved: Solved, world: World, opts: { backLift?: number } = {}): Ctx {
+/**
+ * backLift: the focus's back is shown this many times as often as the face prior says (BACK_LIFT; 1: the prior).
+ * priors: other measured priors than priors.json (leave-one-episode-out validation).
+ */
+export function context(solved: Solved, world: World, opts: { backLift?: number; priors?: Priors } = {}): Ctx {
   const m = solved.scene.moment;
   const focus = solved.actors.get(m.focus);
   if (!focus) throw new Error(`moment.focus "${m.focus}" is not an actor`);
@@ -187,7 +115,7 @@ export function context(solved: Solved, world: World, opts: { backLift?: number 
   const mustIds = (m.must_show ?? [m.focus, m.action_line, m.payoff].filter(Boolean) as string[]).filter((id) => id !== m.focus && !(m.may_hide || []).includes(id));
   const must = mustIds.map((id) => ({ id, points: pointsOf(id).points }));
   const thin = world.prims.filter((x) => x.thin || (x.kind === 'capsule' && x.r < 0.3 && x.role !== 'actor'));
-  return { solved, world, intent: m.intent, focus, focusPoints, part, line: lineEff ? { a: lineEff.a, b: lineEff.b } : null, payoff, must, thin, faceBins: faceBins(opts.backLift ?? 1) };
+  return { solved, world, intent: m.intent, focus, focusPoints, part, line: lineEff ? { a: lineEff.a, b: lineEff.b } : null, payoff, must, thin, priors: opts.priors ?? PRIORS, ...(opts.backLift && opts.backLift !== 1 ? { lift: { quantity: 'face_angle', at: 160, factor: opts.backLift } } : {}) };
 }
 
 function boxSamples(b: { c: V3; half: V3; yaw: number }): V3[] {
@@ -290,7 +218,7 @@ export function evaluate(ctx: Ctx, cam: Cam): Evaluation {
   const centre = ctx.part ? mul(ctx.focusPoints.reduce((a, b) => add(a, b), [0, 0, 0] as V3), 1 / ctx.focusPoints.length) : ctx.focus.head;
   const head = project(f, centre)!;
   const focusDist = dist(cam.pos, centre);
-  info.camera_height = cam.pos[1] - w.groundY; info.pitch = pitch(f) * 180 / Math.PI; info.focal = cam.focal;
+  info.camera_height = cam.pos[1] - w.groundY; info.pitch = pitch(f) * 180 / Math.PI; info.roll = Math.abs(cam.roll) * 180 / Math.PI; info.focal = cam.focal;
 
   // a line running at or away from the lens collapses (foreshortening): it no longer reads as a line
   if (ctx.line) terms.foreshortening = Math.min(1, Math.max(0, (alpha - 30) / 20));
@@ -342,22 +270,19 @@ export function evaluate(ctx: Ctx, cam: Cam): Evaluation {
   terms.subject_size = far || (ctx.intent === 'scale' && big) ? tri(info.subject_size, ...SCALE_SIZE)
     : ctx.intent === 'scale' ? tri(info.subject_size, ...WIDE_SIZE)
     : shotScaleScore(info.subject_size, ctx.intent === 'action' ? ACTION_SCALES : SHOT_SCALES);
-  // which way the face is seen: the reference shots' frequency over a uniform camera's (a likelihood ratio in three
-  // coarse bins), so the front is preferred but a back is a choice films make (19% of them)
+  // which way the face is seen: 0 = towards the camera, 180 = the back (its prior below)
   const toCam = flat(sub(cam.pos, ctx.focus.head)), face = faceDir(ctx.focus);
   info.face_angle = Math.acos(Math.max(-1, Math.min(1, toCam[0] * face[0] + toCam[2] * face[2]))) * 180 / Math.PI;
-  terms.face = faceScore(info.face_angle, ctx.faceBins);
-  terms.tilt = tiltScore(info.pitch);
-  if (ctx.intent !== 'scale') terms.height = heightScore(info.camera_height);
-  // look room / lead room: space in front of where they face (Mascelli: composition)
+  // look room / lead room (Mascelli: composition): facing across the frame (sign) × the head's offset toward the
+  // other side (1 = at the edge with the whole frame ahead). Its prior is about the side: measured only for a head
+  // off centre (how far off belongs to the composition term) and a face not pointing at the lens
   const ahead = project(f, add(ctx.focus.head, ctx.focus.fwd));
-  if (ahead) {
+  if (ahead && Math.abs(0.5 - head.u) >= LEAD_OFF_CENTRE) {
     const dx = ahead.u - head.u, dl = Math.hypot(dx, ahead.v - head.v);
-    if (dl >= 0.01) {
-      info.lead = (dx / dl) * (0.5 - head.u) * 2; info.lead_across = Math.sin(info.face_angle * Math.PI / 180);
-      terms.lead_room = leadScore(info.lead, info.lead_across);
-    } else terms.lead_room = 1;
-  } else terms.lead_room = 1;
+    if (dl >= 0.01) { info.lead = (dx / dl) * (0.5 - head.u) * 2; info.lead_across = Math.sin(info.face_angle * Math.PI / 180); }
+  }
+  // the camera priors: face angle, tilt, roll, height (not for a scale shot), lead room, as directors set them
+  Object.assign(terms, priorTerms(ctx.priors, info, { scale: ctx.intent === 'scale', insert: false }, ctx.lift));
   // joints of the subject near the frame's edge (counted for the measurement below)
   let cuts = 0;
   {
@@ -420,7 +345,7 @@ export function evaluate(ctx: Ctx, cam: Cam): Evaluation {
     info.part_size = Math.max(b.v1 - b.v0, (b.u1 - b.u0) / (H / W));
     if (info.part_size < 0.03) return reject('part too small');
     terms.subject_size = tri(info.part_size, ...INSERT_SIZE);
-    terms.tilt = tiltScore(info.pitch);
+    Object.assign(terms, priorTerms(ctx.priors, info, { scale: false, insert: true }));
     let worst = 0;
     for (const a of ctx.solved.actors.values()) {
       if (a.id === ctx.focus.id || dist(cam.pos, a.head) >= focusDist) continue;

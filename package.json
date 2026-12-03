@@ -10,6 +10,7 @@
     "shot": "node src/cli/shot.ts",
     "stage": "node src/cli/stage.ts",
     "eval": "node src/cli/eval.ts",
+    "priors": "node src/cli/priors.ts",
     "refs:select": "node src/cli/refs-select.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

@@ -24,6 +24,8 @@ export type { SearchOpts, SearchResult, Candidate } from './search.ts';
 export type { Evaluation, Term } from './score.ts';
 export { SIZE, FOCALS, frame, project, ray, pitch, inFrame } from './camera.ts';
 export { TERMS, INSERT_SIZE, BACK_LIFT } from './score.ts';
+export { PRIORS, type Prior, type Priors, type Quantity, type Skip } from './priors.ts';
+import type { Priors } from './priors.ts';
 export { measure, type View, type ThingView, type ActorView, type Preference } from './view.ts';
 export { sideOf, keepSide, newShot, ON_LINE, NEW_ANGLE, NEW_SIZE } from './continuity.ts';
 
@@ -63,7 +65,7 @@ export interface Scorer {
  * 'thirds' (the rule of thirds alone) or 'liu' (Liu et al. 2010's whole composition score).
  */
 export type Objective = 'full' | 'thirds' | 'liu';
-export function scorer(w: World3D, objective: Objective = 'full', prefer: Preference[] = [], opts: { backLift?: number } = {}): Scorer {
+export function scorer(w: World3D, objective: Objective = 'full', prefer: Preference[] = [], opts: { backLift?: number; priors?: Priors } = {}): Scorer {
   const ctx = context(w.solved, w.world, opts);
   const baseline = objective === 'thirds' ? thirdsOnly : objective === 'liu' ? liuOnly : null;
   const base = baseline ? (cam: Cam) => baseline(evaluate(ctx, cam)) : (cam: Cam) => evaluate(ctx, cam);

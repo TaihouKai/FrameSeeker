@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Chat, Scene } from '../src/scene/index.ts';
 import { backLift, checkIntent, review, storyboard, type ShotIntent } from '../src/intent/index.ts';
 import { BACK_LIFT, NEW_ANGLE, NEW_SIZE, sideOf } from '../src/camera/index.ts';
-import { faceBins, faceScore, FACE_BINS } from '../src/camera/score.ts';
+import { PRIORS, priorScore, type Prior } from '../src/camera/priors.ts';
 import { runStoryboard } from '../src/pipeline.ts';
 
 // two people talking in a classroom, 2 m apart, facing each other
@@ -73,12 +73,14 @@ describe('the storyboard checked with the camera; panels cut together', () => {
 
   it('CT6 someone who grieves or walks away is shown from behind about twice as often: the back bin rises, the rest stay', () => {
     expect(BACK_LIFT).toBeCloseTo((34 / 117) / (19 / 126), 9);
-    expect(faceBins(1)).toBe(FACE_BINS);
-    const lifted = faceBins(BACK_LIFT);
-    expect(lifted.slice(0, -1)).toEqual(FACE_BINS.slice(0, -1));
-    expect(lifted[lifted.length - 1][1]).toBeCloseTo(0.42 * Math.sqrt(BACK_LIFT * (1 - 15 / 117) / (1 - BACK_LIFT * 15 / 117)), 9);
-    expect(faceScore(170, lifted)).toBeGreaterThan(faceScore(170));
-    expect(faceScore(10, lifted)).toBe(1);
+    const face = PRIORS.priors.find((p) => p.term === 'face') as Prior;
+    const score = (angle: number, factor = 1) => priorScore(face, { face_angle: angle }, { quantity: 'face_angle', at: 160, factor });
+    // the back's share among the films' shots times the lift, the others shrunk to keep the total: relative to the
+    // front, the back's score rises by √(lift·(1 − d)/(1 − lift·d)), d its share; the front stays the best
+    const films = face.strata[0].films, d = films[films.length - 1] / films.reduce((a, b) => a + b, 0);
+    expect(score(170, BACK_LIFT) / score(170)).toBeCloseTo(Math.sqrt(BACK_LIFT * (1 - d) / (1 - BACK_LIFT * d)), 1);
+    expect(score(10, BACK_LIFT)).toBe(1);
+    expect(score(60, BACK_LIFT)).toBeCloseTo(score(60), 2);
     // only for the shot's subject, only when the storyboard says so, and the config can turn it off
     const sad: ShotIntent = { subject: 'yuki', convey: [], withdrawn: ['yuki'] };
     expect(backLift(sad)).toBeCloseTo(BACK_LIFT, 9);

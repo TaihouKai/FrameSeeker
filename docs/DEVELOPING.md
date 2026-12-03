@@ -25,7 +25,8 @@ node tests).
 | `npm run shot -- <scene.json> [--intent intent.json]` | 3–5 | inspecting the camera search: previews, maps, every score term (and the intent's devices; examples in `intents/`) |
 | `npm run gallery -- <scene.json \| storyboard.json ...> [--poses]` | 3–5 | the figures in `docs/gallery/`: a scene's top shots and maps, a storyboard's strip, the pose sheet |
 | `npm run build:bin [-- target ...]` | — | the self-contained binaries, with Bun (`dist/`, SHA256SUMS) |
-| `npm run eval [-- --objective liu\|thirds]` | — | the scorer (or a baseline) against the annotated film frames (local data, not in the repository) |
+| `npm run priors [-- --exclude <episode> --out <file>]` | — | measures the camera priors on the annotated film frames (local data) into `src/camera/priors.json`; with `--exclude`, without one episode |
+| `npm run eval [-- --objective liu\|thirds] [--priors <file>]` | — | the scorer (or a baseline) against the annotated film frames (local data, not in the repository); `--priors` scores with other priors (leave one episode out: measured with `--exclude`) |
 | `npm run refs:select` | — | sampling reference frames by the fixed rules (local data) |
 
 Example stories are in `stories/`, scenes in `scenes/`, saved strips in `storyboards/`, intents in `intents/`.
@@ -114,7 +115,7 @@ shell, a classroom's blackboard and desks).
 
 **`camera/`**: phases 4–5. Public: `shoot`, `rate`, `rateCamera`, `scorer`, `measure`, `maps`, `preview`, the
 continuity gates, camera geometry. `camera.ts` the pinhole camera and projection · `search.ts` sampling and local
-refinement · `score.ts` hard constraints and score terms (the face, tilt, height and lead-room priors) ·
+refinement · `score.ts` hard constraints and score terms · `priors.ts` the camera priors, one rule for every quantity the search varies, over the counts in `priors.json` ·
 `composition2d.ts` picture-plane composition (Liu et al. 2010) · `view.ts` what a camera shows, and preferences from
 outside · `continuity.ts` the 180° and 30° rules between shots · `maps.ts` the structure maps (one ray pass) ·
 `render.ts` the gray-box preview for people, read off the same ray pass.

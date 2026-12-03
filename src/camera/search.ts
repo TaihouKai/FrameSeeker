@@ -9,6 +9,9 @@ export interface SearchResult { candidates: Candidate[]; sampled: number; accept
 
 export interface SearchOpts { n?: number; seed?: number; k?: number; refine?: number; iters?: number; /** the formats to try (default portrait and landscape) */ aspects?: Aspect[] }
 
+/** How far the search rolls the camera off level, either way: the sampler and the refinement keep to the same range. */
+export const ROLL_MAX = 15 * Math.PI / 180;
+
 /** A random camera around the focus, looking somewhere among the things that matter (the search's prior). */
 export function sampler(ctx: Ctx, rand: () => number, aspects: Aspect[] = ['portrait', 'landscape']): () => Cam {
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
@@ -31,7 +34,8 @@ export function sampler(ctx: Ctx, rand: () => number, aspects: Aspect[] = ['port
     target = add(target, mul([gauss(), gauss() * 0.5, gauss()], 0.05 * r));
     return {
       pos, target,
-      roll: rand() < 0.8 ? 0 : (rand() < 0.5 ? -1 : 1) * (8 + rand() * 7) * Math.PI / 180,
+      // mostly level; else any roll up to ROLL_MAX, so every roll the refinement can reach is sampled
+      roll: rand() < 0.8 ? 0 : (rand() * 2 - 1) * ROLL_MAX,
       focal: FOCALS[Math.floor(rand() * FOCALS.length)],
       aspect: aspects[Math.floor(rand() * aspects.length)],
     };
@@ -71,7 +75,7 @@ export function search(ctx: Ctx, opts: SearchOpts = {}, objective: (cam: Cam) =>
       if (which === 0) cam.pos = add(cam.pos, mul([gauss(), gauss() * 0.5, gauss()], 0.12 * r * shrink));
       else if (which === 1) cam.target = add(cam.target, mul([gauss(), gauss() * 0.5, gauss()], 0.08 * r * shrink));
       else if (which === 2) { const idx = FOCALS.indexOf(cam.focal) + (rand() < 0.5 ? -1 : 1); if (idx >= 0 && idx < FOCALS.length) cam.focal = FOCALS[idx]; }
-      else if (which === 3) cam.roll = Math.max(-0.3, Math.min(0.3, cam.roll + gauss() * 0.05 * shrink));
+      else if (which === 3) cam.roll = Math.max(-ROLL_MAX, Math.min(ROLL_MAX, cam.roll + gauss() * 0.05 * shrink));
       else cam.pos = add(cam.pos, [0, gauss() * 0.15 * Math.max(1, cam.pos[1] - ctx.world.groundY) * shrink, 0]);
       const c = consider(cam);
       if (c.ev.ok && c.ev.total > best.ev.total) best = c;

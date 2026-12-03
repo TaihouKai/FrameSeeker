@@ -58,7 +58,7 @@ describe('structure maps', () => {
 
   it('MP5 a beam gets its region and its outline in the line art', () => {
     const wb = load('beam-clash');
-    const shot = shoot(wb, { n: 400, refine: 3, iters: 5, k: 1 }).shots[0];
+    const shot = shoot(wb, { n: 2000, refine: 3, iters: 5, k: 1 }).shots[0];
     const mb = maps(wb, shot.cam, { scale: 0.5 });
     const beam = mb.regions.find((x) => x.id === 'beam')!;
     expect(beam.kind).toBe('line');

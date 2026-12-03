@@ -35,7 +35,7 @@ describe('pipeline: scene → camera → generate', () => {
 
   it('PL6 a colour hint only for shots with an effect in frame', () => {
     const quiet = realize(scene), beam = realize(JSON.parse(readFileSync('scenes/beam-clash.json', 'utf8')) as Scene);
-    const s1 = shoot(quiet, { n: 300, refine: 2, iters: 4, k: 1 }).shots[0], s2 = shoot(beam, { n: 600, refine: 3, iters: 6, k: 1 }).shots[0];
+    const s1 = shoot(quiet, { n: 300, refine: 2, iters: 4, k: 1 }).shots[0], s2 = shoot(beam, { n: 2000, refine: 3, iters: 6, k: 1 }).shots[0];
     expect(maps(quiet, s1.cam, { scale: 0.25 }).hint).toBeNull();
     const m = maps(beam, s2.cam, { scale: 0.25 });
     expect(m.regions.some((r) => r.kind === 'line' || r.kind === 'volume' || r.kind === 'damage')).toBe(true);
