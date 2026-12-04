@@ -1,7 +1,7 @@
 # FrameSeeker: planning the camera from a story, with composition rules measured on films
 
 *Technical report, FrameSeeker 0.3.0, December 2026. How to use the software is in the [README](../README.md); how the
-code is organised, in [DEVELOPING.md](DEVELOPING.md).*
+code is organised, in [DEVELOPING.md](DEVELOPING.md). [中文版](RESEARCH_CH.md).*
 
 ## Abstract
 
@@ -48,13 +48,11 @@ The project rests on three decisions.
 
 ### 1.1 From a story to a strip
 
-A three-sentence story, four pictures:
+A three-sentence story (the input was in Chinese; translated here), four pictures:
 
-> 放学路上，小遥追着公交车跑过路口，脚下一滑，整个人摔在人行道上。她咬着牙想站起来，右脚踝却一阵钻心的疼，肿得连鞋都快穿不上了。阿凉蹲下来，看了看她的脚，叹了口气：「别逞强了，我背你。」
->
-> *(On the way home from school, Xiaoyao runs across the crossing after the bus, slips and falls flat on the
-> pavement. She grits her teeth and tries to get up, but her right ankle shoots with pain, so swollen her shoe
-> barely fits. Aliang crouches down, looks at her foot and sighs: "Stop pushing it. I'll carry you.")*
+> On the way home from school, Xiaoyao runs across the crossing after the bus, slips and falls flat on the pavement.
+> She grits her teeth and tries to get up, but her right ankle shoots with pain, so swollen her shoe barely fits.
+> Aliang crouches down, looks at her foot and sighs: "Stop pushing it. I'll carry you."
 
 ![the sprain strip: four gray-box panels, each panel's subject in red](gallery/sprain-strip.png)
 
@@ -74,11 +72,10 @@ deterministically.
 <details>
 <summary><b>A second strip: a farewell, and what the camera check changed</b></summary>
 
-> 放学后的教室只剩下两个人。……「明天我就转学了。」阿健把最后一本书塞进书包……小雪坐在自己的座位上，低着头，手指紧紧攥着裙角，一句话也没说。阿健走到教室门口，停了一下。他没有回头，只是背对着她举起右手，竖了个大拇指：「别哭啊，班长。」然后拉开门走了出去。
->
-> *(After class, two people left in the classroom. "I'm transferring tomorrow," says Ken, zipping his bag, as lightly
-> as talking about the weather. Xue sits at her desk, head down, gripping the hem of her skirt, saying nothing. At the
-> door he stops; without turning round, his back to her, he raises a thumbs-up: "Don't cry, class rep." Then he goes.)*
+> After class, two people are left in the classroom. … "I'm transferring tomorrow." Ken stuffs the last book into his
+> bag … Xue sits at her desk, head down, her fingers gripping the hem of her skirt, saying nothing. Ken walks to the
+> classroom door and stops. He doesn't look back; with his back to her he raises his right hand, thumb up: "Don't cry,
+> class rep." Then he slides the door open and walks out.
 
 ![the farewell strip](gallery/farewell-strip.png)
 

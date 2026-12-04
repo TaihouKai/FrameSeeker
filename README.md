@@ -101,7 +101,7 @@ From a checkout with Node ≥ 24, `npm install` and then `npm run frameseeker --
 
 | | |
 |---|---|
-| [docs/RESEARCH.md](docs/RESEARCH.md) | the method and its evaluation against films: composition and intent, the camera scorer, results, limitations, references |
+| [docs/RESEARCH.md](docs/RESEARCH.md) ([中文](docs/RESEARCH_CH.md)) | the method and its evaluation against films: the camera score, composition and intent, results, limitations, references |
 | [comfyui/README.md](comfyui/README.md) | the ComfyUI nodes |
 | [docs/EXPORT.md](docs/EXPORT.md) | the export format |
 | [docs/INTENT.md](docs/INTENT.md) | the intent layer in depth: what a shot is for, and how films convey it |
