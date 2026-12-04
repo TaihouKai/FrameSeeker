@@ -1,6 +1,6 @@
 # FrameSeeker: planning the camera from a story, with composition rules measured on films
 
-*Technical report, FrameSeeker 0.2.0, December 2026. How to use the software is in the [README](../README.md); how the
+*Technical report, FrameSeeker 0.3.0, December 2026. How to use the software is in the [README](../README.md); how the
 code is organised, in [DEVELOPING.md](DEVELOPING.md).*
 
 ## Abstract
@@ -9,13 +9,13 @@ Image models draw well but cannot be told where the camera stands, nor what a pi
 that decision from the drawing. Given a story and a number of pictures, a language model writes the set, the cast and
 a storyboard: for each picture, one instant on the set and what the picture must make the viewer understand (her
 face, what he sees, how small she is against the bus, the injured ankle). Everything after that is deterministic
-code: a gray-box 3D stage, a search over thousands of cameras scored by composition rules taken from the film and
-photography literature and measured against films, each picture's intent turned into preferences by the devices
-films use for it, and structure maps (depth, line art, OpenPose, a mask per person and thing) that carry the chosen
-shot to any image renderer. Measured on reference shots rebuilt from six anime episodes, each scored once with the
-scorer frozen beforehand, the director's own camera ranks in the top 5% of the search's random valid cameras in
-**49 of 89 shots (55%)**, against 7% for the published composition score of Liu et al. (2010), 2% for the rule of
-thirds and 5% by chance.
+code: a gray-box 3D stage, a search over thousands of cameras for the best by one score, built from composition rules
+taken from the film and photography literature and measured against films, each picture's intent turned into
+preferences by the devices films use for it, and structure maps (depth, line art, OpenPose, a mask per person and
+thing) that carry the chosen shot to any image renderer. Measured on reference shots rebuilt from six anime episodes,
+each scored once with the scorer frozen beforehand, the director's own camera ranks in the top 5% of the search's
+random valid cameras in **49 of 89 shots (55%)**, against 7% for the published composition score of Liu et al.
+(2010), 2% for the rule of thirds and 5% by chance.
 
 **Contents:** [1 Introduction](#1-introduction) · [2 Related work](#2-related-work) · [3 Method](#3-method) ·
 [4 Evaluation](#4-evaluation) · [5 Rendering](#5-rendering) · [6 Limitations and open questions](#6-limitations-and-open-questions) ·
@@ -38,11 +38,11 @@ foreground and the desk all carry over.*
 
 The project rests on three decisions.
 
-1. **No AI judge.** Every score is a formula, from a published rule or from frequencies measured on films. Nobody's
-   personal taste is a standard, the author's included; where a rule from the literature was not supported by the
-   data, it was removed (§3.4).
+1. **No AI judge.** The camera is the best by one score, a formula (§3.2) whose every term is a published rule or a
+   frequency measured on films. Nobody's personal taste is a standard, the author's included; where a rule from the
+   literature was not supported by the data, it was removed.
 2. **Composition and intent are separate layers.** Whether a frame is well made and what the frame is for are
-   different questions; the second decides which devices the first should reward (§3.2).
+   different questions; the second decides which devices the first should reward (§3.3).
 3. **The output is a decision, not a picture.** What leaves FrameSeeker is a camera and maps that any renderer able
    to follow depth and pose can use (§5).
 
@@ -93,7 +93,7 @@ The language model's first storyboard paired a face with something no single cam
 `together(Ken, Xue)` with `face(Ken)` while they sat 3 m apart (0.306), and `alone(Xue)` with `face(Xue)` (0.374). The
 camera check (§3.1) found both conflicts and sent them back with the numbers; the second answer is the one above. The
 model also marked Xue as withdrawn in every panel, so where she is the subject her back gets the share directors give
-it (§3.2). [`storyboards/farewell.json`](../storyboards/farewell.json).
+it (§3.3). [`storyboards/farewell.json`](../storyboards/farewell.json).
 </details>
 
 ---
@@ -110,7 +110,7 @@ FrameSeeker's shot-scale term follows those frequencies.
 
 **Film grammar.** Mascelli (1965), Arijon (1976) and Katz (1991) describe the devices: the close-up for reaction,
 camera angles for power and weakness, the two-shot, the external reverse, the insert and cut-in, the 180° and 30°
-rules. They are the sources of the intent layer's devices (§3.2) and of the continuity rules between panels.
+rules. They are the sources of the intent layer's devices (§3.3) and of the continuity rules between panels.
 
 **Automatic cinematography.** Bares, Thainimit and McDermott (2000) cast camera placement as constraint satisfaction
 over visibility and occlusion. Jhala and Young (2005) treat a shot as a communicative act, planned on three levels:
@@ -118,7 +118,7 @@ geometric composition, camera parameters for affect, coherence across shots. Lai
 go from communicative goals (build emotion, isolation, affinity) through techniques to shot specifications, looked up
 in shots annotated from films. Bian et al. (2026, *Look-Before-Move*) turn a directorial intent into an observation
 contract (subjects, relations, what must be visible) before a Monte Carlo viewpoint search. FrameSeeker's search is
-of the same kind as the last; its contribution is the scorer measured against films (§3.4, §4), the intent layer
+of the same kind as the last; its contribution is the scorer measured against films (§3.2, §4), the intent layer
 written by a language model from a story and checked against the scene, and the hand-off to image renderers.
 
 ---
@@ -178,12 +178,93 @@ the same instant drawn twice go back to the language model with the numbers.
 of the line between them (the 180° rule). Two panels in a row about the same person differ by at least 30° or a shot
 size, so the cut does not jump (the 30° rule). An insert neither follows nor sets either rule.
 
-### 3.2 Composition and intent
+### 3.2 The camera score
+
+Every camera FrameSeeker chooses is the best one by a single score, and the evaluation (§4) tests that score alone.
+For a camera $c$ (position, target, roll, focal length, aspect) on the stage built for a panel:
+
+```math
+c^{*}=\arg\max_{c}\,S(c),\qquad
+S(c)=\underbrace{\prod_{g}g(c)}_{\text{continuity}}\;\cdot\;
+\Big(\,C(c)\cdot\prod_{j}p_j(c)^{\,u_j}\Big)^{\frac{1}{1+\sum_j u_j}}
+```
+
+```math
+C(c)=\big[\,c\ \text{passes the hard constraints}\,\big]\cdot\prod_{i}t_i(c)^{\,w_{\tau i}/\sum_k w_{\tau k}}
+```
+
+- $C(c)$, the **composition score**: a weighted geometric mean of the terms $t_i(c)\in[0,1]$ below, with weights
+  $w_{\tau i}$ set by the scene's rough shot type $\tau$ (scale, action, emotion, reveal). It is zero for a camera
+  that breaks a hard constraint: the subject or the payoff not visible, the action line running into the lens, a
+  camera inside a wall or outside the room, the subject too small.
+- $p_j(c)$, $u_j$: the **intent's preferences** and their weights (§3.3), each a device films use for what the panel
+  must convey, folded in against the composition score at weight 1. With no intent, $S=C$.
+- $g(c)$: **continuity gates** between panels (the 180° and 30° rules), 1 when kept and near 0 when broken.
+- Every factor is floored at 0.02 before the mean, so one broken rule pulls the shot down hard without making all
+  such shots equal.
+
+A geometric mean, not a sum: five easy terms cannot hide one rule broken badly, and a camera that ignores what the
+panel is for cannot win on composition alone. The search draws thousands of random valid cameras around the subject,
+scores them, and refines the best locally.
+
+| Term $t_i$ | What it rewards | From |
+|---|---|---|
+| composition | the picture plane: rule of thirds for subjects and lines, diagonal dominance, visual balance, region size, on the regions and lines the scene projects to | Liu et al. 2010, with the paper's constants |
+| subject_size | the person's size in frame, by how often films use each shot scale (action shots blended with the action references; an insert by the part's size) | Cutting 2015; reference shots |
+| scale, sky | for something big: a low camera looking up, the thing tall in frame, open sky | the scale shot |
+| framing | near things at the frame's edges, nothing near across the middle | Mateu-Mestre, *Framed Ink* |
+| foreshortening | the action line at least 50° from the view, so it reads as a line | |
+| overlap | the subject not covered by nearer people or glass | Bares et al. 2000 |
+| merger | nothing thin growing out of the head | photographic practice (mergers) |
+| aspect | portrait for a tall payoff, landscape for a crossing | |
+| face, tilt, roll, height, lead_room | the **camera priors**: how often directors choose each value, against how often a random camera has it | measured on films, below |
+
+**Camera priors** are one rule for every quantity the search varies. A random camera already favours some
+configurations (most random cameras see a person's front or profile, few look straight down), so each quantity $x_q$
+is binned, and in each bin $k$ the reference shots of §4 ($f_k$) and the search's own valid random cameras on the
+same rebuilt scenes ($r_k$, scaled to as many as there are shots: $\hat r_k$) are counted:
+
+```math
+t_q(c)=\frac{b_{k(x_q(c))}}{\max_m b_m},\qquad b_k=\sqrt{\frac{f_k+\frac12}{\hat r_k+\frac12}}
+```
+
+piecewise linear between the bins' centres. The ratio says how much more often directors choose that value than
+chance; the square root is because these quantities are correlated with other terms. Where a second quantity
+changes the picture (lead room, by how far across the frame the face points), each of its strata has its own
+counts. The counts are measured by one script (`npm run priors`), not written by hand; on 160 reference shots from
+eleven episodes:
+
+| Quantity | What directors do, against random cameras |
+|---|---|
+| **camera height** (scale shots and inserts left out) | 82 of 145 shots at 1–1.4 m, where random cameras would put 18; under 0.6 m, 3 against 14; over 4 m, 2 against 52. Films keep the camera near a standing person's chest-to-eye height and change the angle from there |
+| **tilt** | looking slightly up (5–20°) is the most common against chance; looking down over 45°, 3 of 160 against 22 |
+| **roll** | 158 of 160 shots level (under 3°), where random cameras would put 138; the other two at about 20°. A rolled horizon is a choice films rarely make |
+| **face angle** | the front most, three quarters from behind least (3 against 35), a back in between (16 against 34) |
+| **lead room** (a head off centre: which side the space is on) | the space ahead of the face in 25 of 31 such shots when the face is near profile and 58 of 89 otherwise; random cameras put it on either side equally |
+
+Two rules keep the priors honest. **Every quantity the search varies is judged**, by a measured prior or a stated
+reason (a test checks this against the sampler): the roll had no prior until this was made a rule, and a third of the
+search's shots came out a few degrees off level, which films almost never are. The focal length has no prior because
+it cannot be measured on these references (none could be recovered from vanishing points); its effects are judged
+through foreshortening and subject size. **A prior's bins stay within what the sampler reaches**, and the local
+refinement stays there too: a bin no random camera falls in has no ratio.
+
+Rare choices are therefore rare in the search's shots as in films. Reaching for one on purpose (a low angle, a back,
+a tilted horizon) is the intent layer's job (§3.3), as a preference that outweighs the prior.
+
+**Rules the data did not support are removed.** "Never crop the subject at a joint" (Katz 1991) was a term until the
+reference shots showed, within each shot scale, a joint at the frame's edge as often as random cameras put one there.
+
+**Weights.** The terms' weights depend on the scene's rough shot type (scale, action, emotion, reveal), the first,
+coarse form of intent. Fitting the weights to the reference shots (a conditional logit, leave one episode out) did
+not beat the hand-set ones, which were kept.
+
+### 3.3 Composition and intent
 
 Two questions are kept apart:
 
 - **Composition**: is the frame well made? How the things in it are arranged, against photographic practice. This is
-  what the camera scorer (§3.4) measures, against what directors do.
+  what the camera scorer (§3.2) measures, against what directors do.
 - **Cinematographic intent**: what is the shot for? What must the viewer notice, understand, feel?
 
 Every device a film has (viewpoint, frontality, a high or low angle, an insert, lighting, a vanishing point) serves
@@ -238,7 +319,7 @@ above onto her bowed face (the face only half met, 0.49); `together(a, b)`. Lab:
 The full design of the intent layer (the vocabulary and its sources, how inserts change what is judged, pointing, the
 state of the gaze work, what is open) is in [INTENT.md](INTENT.md).
 
-### 3.3 The gray-box stage
+### 3.4 The gray-box stage
 
 The stage is deliberately plain, but it has to be right wherever a camera can tell.
 
@@ -254,53 +335,6 @@ The stage is deliberately plain, but it has to be right wherever a camera can te
   both, either foot or both). An insert is sampled near the part, must show it, and is judged on the part's size in
   the frame instead of the person's shot scale.
 - **Glass** (tanks, capsules, windows) lets rays through for the camera's checks and has its shape in the depth map.
-
-### 3.4 The camera scorer
-
-The search draws thousands of random cameras around the subject, rejects those that break a hard constraint (the
-subject or the payoff not visible, the action line running into the lens, a camera inside a wall, …), scores the rest
-and refines the best locally. A score is a weighted geometric mean of terms in [0, 1], each from a published rule or
-from measured data:
-
-- **picture-plane composition**: rule of thirds for subjects and lines, diagonal dominance, visual balance, region
-  size (Liu et al. 2010, with the paper's constants);
-- **shot scale**: the frequencies of film shot scales (Cutting 2015); action shots blend these with reference action
-  shots;
-- **framing, foreshortening** of the action line, **occlusion** of the subject by nearer people or glass (Bares et al.
-  2000), **mergers**.
-
-The remaining terms are **camera priors**, one rule for every quantity the search varies. A random camera already
-favours some configurations (most random cameras see a person's front or profile, few look straight down), so each
-quantity is binned, the reference shots of §4 and the search's own valid random cameras on the same rebuilt scenes
-are counted in each bin, and a bin scores the ratio of the two frequencies (half a count added to each),
-square-rooted because these quantities are correlated with other terms, over the best bin; piecewise linear between
-the bins' centres. The counts are measured by one script (`npm run priors`), not written by hand; on 160 reference
-shots from eleven episodes:
-
-| Quantity | What directors do, against random cameras |
-|---|---|
-| **camera height** (scale shots and inserts left out) | 82 of 145 shots at 1–1.4 m, where random cameras would put 18; under 0.6 m, 3 against 14; over 4 m, 2 against 52. Films keep the camera near a standing person's chest-to-eye height and change the angle from there |
-| **tilt** | looking slightly up (5–20°) is the most common against chance; looking down over 45°, 3 of 160 against 22 |
-| **roll** | 158 of 160 shots level (under 3°), where random cameras would put 138; the other two at about 20°. A rolled horizon is a choice films rarely make |
-| **face angle** | the front most, three quarters from behind least (3 against 35), a back in between (16 against 34) |
-| **lead room** (a head off centre: which side the space is on) | the space ahead of the face in 25 of 31 such shots when the face is near profile and 58 of 89 otherwise; random cameras put it on either side equally |
-
-Two rules keep the priors honest. **Every quantity the search varies is judged**, by a measured prior or a stated
-reason (a test checks this against the sampler): the roll had no prior until this was made a rule, and a third of the
-search's shots came out a few degrees off level, which films almost never are. The focal length has no prior because
-it cannot be measured on these references (none could be recovered from vanishing points); its effects are judged
-through foreshortening and subject size. **A prior's bins stay within what the sampler reaches**, and the local
-refinement stays there too: a bin no random camera falls in has no ratio.
-
-Rare choices are therefore rare in the search's shots as in films. Reaching for one on purpose (a low angle, a back,
-a tilted horizon) is the intent layer's job (§3.2), as a preference that outweighs the prior.
-
-**Rules the data did not support are removed.** "Never crop the subject at a joint" (Katz 1991) was a term until the
-reference shots showed, within each shot scale, a joint at the frame's edge as often as random cameras put one there.
-
-**Weights.** The terms' weights depend on the scene's rough shot type (scale, action, emotion, reveal), the first,
-coarse form of intent. Fitting the weights to the reference shots (a conditional logit, leave one episode out) did
-not beat the hand-set ones, which were kept.
 
 ---
 
@@ -368,7 +402,7 @@ left, the change was checked by leave-one-episode-out cross-validation (each tab
 is tested on): 75 / 119 in the top 5% against 72 / 119 for the version before, no episode worse. Five variants were
 tried and the best kept, so that gain is somewhat optimistic.
 
-Three more episodes have since joined the development set, and the priors of §3.4 were measured on all eleven,
+Three more episodes have since joined the development set, and the priors of §3.2 were measured on all eleven,
 with one rule for every quantity (before, each was a table written from its own count). In sample, for reference,
 and with each episode scored by priors measured on the other ten (leave one episode out):
 
@@ -395,7 +429,7 @@ more than one shot. The top 3 moves by a few shots between runs that differ only
 - 89 held-out shots from six episodes is a small sample, and every episode is anime.
 - Backs and wide shots stay weak, and the data says why: directors choose them less often than a random camera
   would, so a prior learned from what directors usually do ranks them low. Telling when a back is the right shot is a
-  question of intent, not of composition (§3.2).
+  question of intent, not of composition (§3.3).
 - "Top 3" is a harsh measure: there is usually more than one good camera, and the search's best is often a
   different, equally valid one (one episode: 11 / 15 in the top 5%, 1 / 15 in the top 3).
 - Other known weak spots: the shot scale of action scenes; a person lying down can be "visible" from a camera that
@@ -443,7 +477,7 @@ What it learned, as requirements for the next renderer:
 
 - **A held-out run of the current scorer** on unseen episodes, ideally from series and studios not yet used.
 - **Measured, not assumed.** The low angle for power and the high angle for vulnerability were not found in the data
-  (§3.2). The insert's preferred part size is a first choice; the poses are written by hand, not captured.
+  (§3.3). The insert's preferred part size is a first choice; the poses are written by hand, not captured.
 - **Across cuts.** Intents that span several panels (each shot closer as tension rises) are not modelled; panels are
   only kept on one side of the line and apart by 30°.
 - **Light and leading lines** are not modelled.
