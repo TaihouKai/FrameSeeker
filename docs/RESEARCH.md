@@ -278,32 +278,55 @@ story ──► INTENT ──────────► DEVICES ─────
           power, detail, …)   what someone sees, …)
 ```
 
-An intent is a small structured vocabulary the storyboard model writes for each panel: a subject (where the eye goes
-first) and at most two things to convey. Devices turn it, deterministically, into preferences over what a camera
-shows. Each preference is folded into the score with its own weight, as a weighted geometric mean with the
-composition score, so a camera that ignores what the shot is for cannot win on composition alone. The composition
-scorer itself is unchanged by the intent.
+**The vocabulary.** An intent is what the storyboard model writes for each panel: a subject (where the eye goes
+first), at most two things to convey, most important first, and who at that instant grieves, holds back what they
+feel or walks away (*withdrawn*). Each kind of thing to convey is written once in code, with its arguments and what it
+means; the model is shown that list, and its answer is read against it: a kind that does not exist, an id the scene
+does not have or a body part the mannequin lacks rejects the answer.
 
-| Intent | Device (what the camera is asked for) | Source |
+**What an intent changes.** Three things, and only these; the composition scorer itself is unchanged.
+
+*What must be in frame.* The subject becomes the search's focus, and everything a thing to convey names (the person,
+what they look at, the bus) a hard constraint. The scene's action line and payoff stay hard constraints only when the
+intent names them: a reaction shot need not show the tower the beam melts.
+
+*A preference per thing to convey*, the $p_j$ of §3.2. Films have one or more devices for each kind, and the
+preference is met as well as the best of them:
+
+```math
+p_j(c)=\max_{d\,\in\,D(k_j)} d\big(V(c)\big),\qquad u_j=\kappa_{k_j}\cdot\begin{cases}1.5 & j=1\\ 1 & j>1\end{cases}
+```
+
+where $V(c)$ is what camera $c$ shows, measured (each person's share in frame and seen, size, face angle, the
+camera's height against their eyes, what they look at), $D(k)$ the devices of kind $k$, and $\kappa_k = 1$ for every
+kind: a first choice, not measured.
+
+*A detail* (`detail(who, part)`) makes the shot an insert: the cameras are drawn near the part, and the part's size
+replaces the person's shot scale in the score.
+
+A withdrawn subject also changes one prior: the back's bin of the face-angle table is raised by the share directors
+give such a person: 29% of their shots against 15% in everyday talk (§4.5). It stays a minority choice.
+
+| Kind | Device $d(V)$: each factor a linear ramp, 0 at the first value, 1 at the second | Source |
 |---|---|---|
-| `face(who)`: read their face | the face within 30–75° of the lens, in three dimensions (a bowed head seen from below counts); medium shot or closer | Mascelli: the close-up for reaction |
-| `sees(who, target)`: what they look at | both in one frame (over the shoulder, two-shot), or point of view: the camera at their eyes | Mascelli; Arijon: the external reverse |
-| `power(who)` | low angle: the camera below their eyes, looking up | Mascelli; Jhala & Young 2005 |
-| `vulnerable(who)` | high angle: the camera above them, looking down | Mascelli |
-| `alone(who)` | nobody else in frame, the person small in it | Mascelli: space around a figure |
-| `together(who…)` | all in one frame, at sizes alike | Arijon: the two-shot |
-| `scale(who, against)` | the big thing in frame, the person a fraction of it | FrameSeeker's scale shot |
-| `detail(who, part)`: the injured foot, the hand holding the letter, the eyes | an **insert**: the part fills a good share of the frame; the shot is judged on the part, not the person | Katz: the insert; Mascelli: the cut-in |
+| `face(who)` | head seen × face turned from the lens 75° → 30° × size long shot → medium shot (0.9 → 2.1 person heights per frame) | Mascelli: the close-up for reaction |
+| `sees(who, target)` | best of: over the shoulder or a two-shot, head seen × target seen 10% → 50%; point of view, camera 1.5 m → 0.6 m from them × target seen 10% → 50% | Mascelli; Arijon: the external reverse |
+| `power(who)` | head seen × camera 0.1 m above → 0.5 m below their eyes × tilt 2° down → 8° up | Mascelli; Jhala & Young 2005 |
+| `vulnerable(who)` | head seen × camera 0.3 → 1.2 m above their eyes × tilt 5° → 20° down | Mascelli |
+| `alone(who)` | head seen × the most of anyone else in frame 40% → 0 × size 1.6 → 0.6 person heights | Mascelli: space around a figure |
+| `together(who…)` | all seen × the largest over the smallest 3 → 1.5 | Arijon: the two-shot |
+| `scale(who, against)` | head seen × the big thing in frame 30% → 70% × its size over the person's 1.5 → 4 | FrameSeeker's scale shot |
+| `detail(who, part)` | the part seen × its size 0.08 → 0.25 frame heights, falling again from 1.0 to 1.4 | Katz: the insert; Mascelli: the cut-in |
 
-**Withdrawn subjects.** Each panel's intent also says who, at that instant, grieves, holds back what they feel or
-walks away. Directors show such a person from behind about twice as often as in everyday talk (29% of their shots
-against 15%, counted over every shot of 26 passages from three episodes), so for that subject the face-angle table
-gives backs that share. It stays a minority choice.
+**The camera check.** Each panel's intent is tried with the camera before anything is drawn: a thing to convey is
+*met* at 0.5. Two things met each alone but not together are a conflict, one not met even alone cannot be shown at
+that instant (the pose or the facing hides it), and two panels with the same instant and intent are a repeat. Each
+goes back to the storyboard model with the numbers; a conflict it cannot resolve drops the less important thing.
 
-**Measured and not found.** The low angle for power and the high angle for vulnerability were measured on 9 episodes
-the way the backs of grief and leaving were, and not found: within the same person, the camera's height barely
-changes when they dominate or are dominated; it follows their height and stance. The devices stay in the vocabulary,
-as the literature describes them, but they are not a measured result ([INTENT.md](INTENT.md#the-vocabulary-first-version)).
+**Where the devices come from.** From the film literature, not from data: annotators do not agree on what a shot is
+meant to convey (§4.5), so there is no labelled set to fit them to. Only the share of backs for withdrawn people is
+measured; the low and high angles were measured and not found, and stay as the literature describes them, for a story
+that asks for them. What was measured about intent, found and not found, is in §4.5.
 
 ![classroom: no intent; a holds power over b; b vulnerable, her face; a and b together](gallery/classroom-talk-intents.png)
 ![lab: no intent; she sees the tank; her face](gallery/lab-tanks-intents.png)
@@ -432,6 +455,32 @@ more than one shot. The top 3 moves by a few shots between runs that differ only
 - Other known weak spots: the shot scale of action scenes; a person lying down can be "visible" from a camera that
   cannot read them.
 
+### 4.5 The intent layer: what was measured
+
+§4.1–4.4 test the camera score. The intent layer cannot be tested the same way, and the second row below says why.
+The moments, passages and shots come from the same anime episodes as §4. The annotators worked from a written
+description of each moment and a gray-box sketch from a fixed high view, never the director's frame; two more people
+took part but answered a different question (how the description singled people out) and were left out.
+
+| Question | Data | Result | Used |
+|---|---|---|---|
+| **Whom should the viewer watch** in this moment? | 30 moments, each described in words (world facts only, no framing, no names), 4 annotators | agreement well above chance: pairwise overlap 0.43–0.69 against about 0.30 | the majority answer is the attention label below |
+| **What must the moment make the viewer understand?** (the vocabulary of §3.3, plus a few kinds) | the same 30 moments and annotators | **at chance**: overlap 0.14–0.21 against 0.14–0.18 with the answers shuffled across moments; each annotator favoured their own kinds | no: not a standard |
+| Is the watched person the one the **director's frame** makes biggest or most central? | the 23 of the 30 with more than one person, against the director's frames | no: largest head 12 / 23, nearest the centre 10 / 23, against 10.5 by chance; the watched person is often seen from behind | |
+| Is the watched person the one **the others face**? | the same 23 | yes: 11 of 14 such cases against 5.9 by chance (p 0.005); people pointed at by 0 / 1 / 2 or more others (gaze, approach, aim, speech) get 1.4 / 2.4 / 3.1 of 4 votes | a note when the storyboard's subject is not the one the others point at |
+| Do directors show a person **who grieves or walks away from behind** more often? | every shot of 26 passages from 3 episodes, chosen from the transcripts and frozen before any frame was seen; labelled blind | yes: 29% against 15% in everyday talk (p 0.005 over passages); as the shot's subject 12.6% against 4.7% | yes: the withdrawn subject's back share (§3.3) |
+| Should the face-angle prior weigh less **when the intent does not name the face**? | the 30 annotated moments, then 119 shots with intents written from text; confirmed on 45 new shots frozen beforehand | the direction holds (backs far commoner when the face is not named), but no weighting beat the current prior out of sample, and the reasons for a back read from the text **failed confirmation** on the new shots | no |
+| **Low angle for power, high angle for vulnerability**? | 652 shots of 44 passages from 9 episodes (someone scolds, orders or threatens, against everyday talk), within the same person, blind | not found: the dominant person from below 31% against 28% (p 0.40); the subordinate from above 18% against 26%, the wrong way. The camera follows the people's height and stance | devices kept for a story that asks for them |
+| Is the camera at **the other party's eye line**? | 23 frames where two people's eyes differ in height | no: it predicts the camera's height worse than a fixed height (0.39 against 0.33 m mean error) | no; a camera-height prior instead (§3.2) |
+
+**What follows.** People agree on whom a moment is about, and the cue for it (who the others face) is in the scene,
+not in the director's frame. They do not agree on what a moment is for, so an intent has no ground truth to evaluate
+against, and the intent layer has no end-to-end evaluation: there is no set of shots labelled "this is what the
+director wanted the viewer to understand" that two people would label alike. Its devices come from the literature,
+and only one of the two it was possible to measure was found in these films. The intent layer is a way for a story to
+ask for a shot, and the camera check makes sure what is asked can be shown; whether a director would have asked for
+the same is open. Samples are small (30 annotated moments, 4 annotators, one medium).
+
 ---
 
 ## 5. Rendering
@@ -477,6 +526,8 @@ What it learned, as requirements for the next renderer:
   (§3.3). The insert's preferred part size is a first choice; the poses are written by hand, not captured.
 - **Across cuts.** Intents that span several panels (each shot closer as tension rises) are not modelled; panels are
   only kept on one side of the line and apart by 30°.
+- **The intent layer has no end-to-end evaluation** (§4.5): annotators do not agree on what a shot is meant to
+  convey, so there is nothing to test it against; its device weights are a first choice.
 - **Light and leading lines** are not modelled.
 - **Only anime** has been measured so far.
 - **Rare shots still depend on the search's random cameras.** A shot few random cameras can make (a face read past
