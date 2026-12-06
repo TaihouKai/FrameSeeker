@@ -521,20 +521,72 @@ What it learned, as requirements for the next renderer:
 
 ## 6. Limitations and open questions
 
-- **A held-out run of the current scorer** on unseen episodes, ideally from series and studios not yet used.
-- **Measured, not assumed.** The low angle for power and the high angle for vulnerability were not found in the data
-  (§3.3). The insert's preferred part size is a first choice; the poses are written by hand, not captured.
+What the results above do and do not establish, grouped by where the limit lies. Each item states the limit, why it
+exists, and what would address it.
+
+### 6.1 The evidence
+
+- **The current scorer has no held-out result.** The 55% of §4.2 belongs to the versions frozen for those runs; the
+  current priors were measured on all eleven development episodes, so its 67% (§4.3) is in sample, and leave one
+  episode out guards only against fitting a table to the episode it is tested on, not against the choices made while
+  looking at all of them. *Needs:* one frozen run on unseen episodes.
+- **One medium, a narrow sample.** 164 reference shots from eleven anime episodes, 15 per episode. The sampling rules
+  that make a frame measurable (a person at medium close-up or wider, a visible ground, no hugs or bent poses) leave
+  out close-ups and inserts and thin out backs, so the priors describe the shots that can be rebuilt, not every shot.
+  *Needs:* live-action and other studios; a rebuild that handles close-ups.
+- **The rebuild assumes.** Single-view metrology needs known sizes: a person is taken as 1.6 m unless known
+  otherwise, the head as 0.15 of that, and the focal length as 35 mm, because no frame gave two usable vanishing
+  points. A child, a seated person or a long lens therefore moves the rebuilt camera. *Effect:* camera height and
+  distance are only as right as these defaults; the focal length cannot be studied at all (§3.2).
+- **The measure is a ranking.** "The director's camera in the top 5% of random valid cameras" says the score prefers
+  what directors chose over chance; it does not say the search's own best camera is as good as the director's. The
+  direct measure, the director's camera among the search's top 3, is harsh (more than one camera is good) and moves
+  by a few shots between runs (§4.3).
+
+### 6.2 The camera score
+
+- **It rewards the common choice.** The priors are frequencies, so a shot directors use rarely (a back, a wide
+  emotional shot, a high camera) scores low unless an intent asks for it (§4.4). This is by design, but it means the
+  score cannot tell a rare shot that is right from one that is wrong; only the intent layer can, and §6.3 limits it.
+- **Some terms are stated rules, not measured ones.** Foreshortening of the action line and the aspect ratio have no
+  source in the literature or the data (§3.2); the weights are set by hand, and fitting them to the reference shots
+  did not do better, which says they are not the bottleneck, not that they are right.
+- **What the stage does not have, the score cannot judge.** There is no light (mood, silhouette, the eye led by
+  brightness), no leading lines, and a person lying down counts as visible from a camera that cannot read them.
+  *Needs:* a lighting layer after the camera is chosen; lines as preferences.
+- **Rare shots depend on the random cameras.** A shot few random cameras can make (a face read past someone close in
+  front of it) is found only from a start near it. Tripling the random cameras (12 000, affordable since the ray
+  casting has a bounding volume hierarchy) raised the worst of six seeds from 0.31 to 0.59 on the last panel of the
+  strip in §1.1 and from 0.79 to 0.82 on average; the best stays near 0.75. One run each.
+
+### 6.3 The intent layer
+
+- **No end-to-end evaluation, and no ground truth to build one.** Annotators agree on whom a moment is about but not
+  on what it is for (§4.5), so no set of shots labelled by intent exists to test against. *Open:* whether intent can
+  be asked in a form people answer alike, or whether attention (which they do agree on) is the part to evaluate.
+- **The devices are from the literature.** Of the two that could be measured, the share of backs for someone who
+  grieves or leaves was found; the low and high angles were not (§4.5). The device weights, the preference for the
+  first thing to convey and the insert's size band are first choices.
+- **A language model writes the intent.** Its answer is checked against the scene and the camera (§3.3), but where its
+  judgement could be compared with people's (when the face matters, why someone is shown from behind) it did not
+  match.
 - **Across cuts.** Intents that span several panels (each shot closer as tension rises) are not modelled; panels are
-  only kept on one side of the line and apart by 30°.
-- **The intent layer has no end-to-end evaluation** (§4.5): annotators do not agree on what a shot is meant to
-  convey, so there is nothing to test it against; its device weights are a first choice.
-- **Light and leading lines** are not modelled.
-- **Only anime** has been measured so far.
-- **Rare shots still depend on the search's random cameras.** A shot few random cameras can make (a face read past
-  someone close in front of it) is found only from a start near it. Three times the random cameras (12 000, affordable
-  since the ray casting has a bounding volume hierarchy) raised the worst of six seeds from 0.31 to 0.59 on the last
-  panel of the strip in §1.1, and from 0.79 to 0.82 on average over every panel and scene in this report; the best
-  stays near 0.75. The figures are from one run.
+  only kept on one side of the line and 30° apart.
+
+### 6.4 The stage and the picture
+
+- **The poses are written by hand** (114, Appendix B), not captured; for a pose the library lacks, the language model
+  picks the nearest by name.
+- **The picture is not evaluated.** FrameSeeker's output is the camera and its maps (§5). Whether a renderer follows
+  them, and whether the picture keeps what the shot was for, is measured only by the first adapter's informal
+  lessons.
+
+### 6.5 What would settle the most
+
+1. A frozen held-out run of the current scorer on unseen episodes, from new series and studios (§6.1).
+2. Reference shots beyond anime, with close-ups and inserts (§6.1).
+3. An intent question people answer alike, so the intent layer can be tested end to end (§6.3).
+4. A lighting layer, the largest device films have that the stage lacks (§6.2).
 
 ---
 
