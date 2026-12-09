@@ -596,9 +596,12 @@ exists, and what would address it.
   and the measure ranks the director's camera among those cameras. Ranked by the priors alone the director's camera
   is in the top 5% for 48% of the shots, in sample; the terms that are not priors reach 46% alone (§4.3). *Needs:*
   the held-out run above, reported with the same split.
-- **Long shots are over-represented.** A frame every 10 s finds a 20 s shot always and a 2 s shot one time in five,
-  so fast cutting, reactions and action count for less in the priors than in the films. *Needs:* sampling by shot,
-  from detected cuts, or weights by each shot's length.
+- **Long shots are over-represented, with little effect.** A frame every 10 s finds a 20 s shot always and a 2 s
+  shot one time in five: the reference shots last 5.7 s at the median, all shots of the eleven episodes 2.2 s (by
+  detected cuts). Weighting each shot by the inverse of its chance of being sampled moves the priors' counts by a
+  few shots and the result by one (110 in the top 5% against 109); weighting the measure itself gives 73% against
+  67%, the short shots ranking higher (19 of the 22 under 3 s). The priors were left unweighted. What the weights
+  cannot restore is the kinds of shot the sampling rules exclude (the next item).
 - **The measure is a ranking.** "The director's camera in the top 5% of random valid cameras" says the score prefers
   what directors chose over chance; it does not say the search's own best camera is as good as the director's. The
   direct measure, the director's camera among the search's top 3, is harsh (more than one camera is good) and moves
