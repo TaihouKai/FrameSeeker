@@ -118,6 +118,17 @@ contract (subjects, relations, what must be visible) before a Monte Carlo viewpo
 of the same kind as the last; its contribution is the scorer measured against films (§3.2, §4), the intent layer
 written by a language model from a story and checked against the scene, and the hand-off to image renderers.
 
+**Camera control and film directing.** Christie, Olivier and Normand (2008) survey camera control from constraint
+solving to optimisation. Ronfard (2021) divides a virtual director's work into the choice of shots (*découpage*),
+staging people and camera for each (*mise-en-scène*) and the shots' order and length (*montage*), and finds that few
+systems cover all three and that staging the people together with the camera is rare. In those terms FrameSeeker's
+storyboard model does the découpage and places the people, its search does the camera's half of the mise-en-scène,
+and its montage is two continuity rules (§6.3). Lino and Christie (2015) parametrise the cameras that hold two
+people at given places in the frame (the Toric space), which a random search does not exploit (§6.2). Galvane,
+Ronfard, Lino and Christie (2015) choose the cameras of a whole sequence by dynamic programming over shot quality,
+continuity and rhythm; FrameSeeker chooses panel by panel. Jiang et al. (2020) learn camera behaviour from film clips
+and apply it to new animation; FrameSeeker's priors are a small, measured description of the same kind.
+
 ---
 
 ## 3. Method
@@ -197,12 +208,17 @@ C(c)=\big[\,c\ \text{passes the hard constraints}\,\big]\cdot\prod_{i}t_i(c)^{\,
 - $p_j(c)$, $u_j$: the **intent's preferences** and their weights (§3.3), each a device films use for what the panel
   must convey, folded in against the composition score at weight 1. With no intent, $S=C$.
 - $g(c)$: **continuity gates** between panels (the 180° and 30° rules), 1 when kept and near 0 when broken.
-- Every factor is floored at 0.02 before the mean, so one broken rule pulls the shot down hard without making all
-  such shots equal.
+- Every factor is floored at 0.02 before the mean, so a broken rule has a fixed cost and such shots still differ. A
+  term at the floor multiplies $C$ by $0.02^{w/\sum w}$: 0.90 for the lightest term of an emotion shot, 0.55 for
+  its heaviest. Only a hard constraint or a gate removes a camera outright.
 
 A geometric mean, not a sum: five easy terms cannot hide one rule broken badly, and a camera that ignores what the
 panel is for cannot win on composition alone. The search draws thousands of random valid cameras around the subject,
 scores them, and refines the best locally.
+
+The score ranks the cameras of one panel; its value does not compare across panels. Each thing a panel must convey
+takes weight from the rest (composition has 40% of the exponent with one, 29% with two), so a panel with more to say
+is judged less on composition and its best camera scores lower.
 
 | Term $t_i$ | What it rewards | From |
 |---|---|---|
@@ -245,6 +261,19 @@ search's shots came out a few degrees off level, which films almost never are. T
 it cannot be measured on these references (none could be recovered from vanishing points); its effects are judged
 through foreshortening and subject size. **A prior's bins stay within what the sampler reaches**, and the local
 refinement stays there too: a bin no random camera falls in has no ratio.
+
+In statistical terms $b_k^2$ is a binned estimate of the density ratio between directors' cameras and the
+sampler's, the quantity noise-contrastive estimation fits with the sampler as its noise (Gutmann and Hyvärinen
+2012). Multiplying the quantities' ratios treats them as independent; the square root is a flat discount for their
+not being so. The priors therefore belong to this sampler, and they are part of what the evaluation's ranking
+measures; §4.3 separates them from the rest.
+
+**A prior describes convention, not quality.** What directors usually do mixes what works with what is cheap or
+possible to make (Bordwell 1997 reads film style as practitioners' solutions to practical problems). For anime,
+Tomino (2024) writes that he kept backgrounds slightly low partly because they are quicker to draw (a classroom
+without forty desks in view), that some character designs cannot be drawn from below or above, and that a line
+spoken with the back to the camera has its own mark in a storyboard, where limited animation cannot act speech with
+three mouth drawings. The priors reproduce such habits without telling their reasons apart.
 
 Rare choices are therefore rare in the search's shots as in films. Reaching for one on purpose (a low angle, a back,
 a tilted horizon) is the intent layer's job (§3.3), as a preference that outweighs the prior.
@@ -436,6 +465,22 @@ The hand-written tables they replaced gave 107 in the top 5% and 53 in the top 3
 more than one shot. The top 3 moves by a few shots between runs that differ only in the search's random cameras
 (49 and 52 above), so it is reported but not compared on.
 
+**What carries the signal.** The priors are measured against the same random cameras the director's camera is ranked
+among, so part of that ranking is theirs by construction; and about four in ten of those cameras are more than 2 m
+above the ground, where directors seldom go. Two checks on the same 163 shots, in sample: ranking by parts of the
+score (an unweighted geometric mean of the terms kept), and ranking among fewer cameras (`npm run eval` prints both).
+
+| Director's camera in the top 5%, ranked among | Full score | Height, tilt and roll priors only | The five priors only | Without the priors |
+|---|---|---|---|---|
+| all random valid cameras | 109 (67%) | 35 (21%) | 78 (48%) | 75 (46%) |
+| those 0.3–2.5 m above the ground | 100 (61%) | 17 (10%) | 62 (38%) | 51 (31%) |
+| those within 0.3 m of the director's own height | 90 (55%) | 14 (9%) | 32 (20%) | 50 (31%) |
+
+The result does not rest on beating cameras nobody would use: among cameras at the director's own height the full
+score still puts the director's camera in the top 5% for 55% of the shots. Nor is it the priors alone: the terms
+that are not priors reach 46% by themselves, the priors 48%, the two together 67%. The priors' share is the one that
+was fitted to this very contrast, so the other terms' share is the safer evidence.
+
 **The current version has no held-out measurement of its own yet.**
 
 ### 4.4 Discussion
@@ -470,8 +515,17 @@ took part but answered a different question (how the description singled people 
 | Is the watched person the one **the others face**? | the same 23 | yes: 11 of 14 such cases against 5.9 by chance (p 0.005); people pointed at by 0 / 1 / 2 or more others (gaze, approach, aim, speech) get 1.4 / 2.4 / 3.1 of 4 votes | a note when the storyboard's subject is not the one the others point at |
 | Do directors show a person **who grieves or walks away from behind** more often? | every shot of 26 passages from 3 episodes, chosen from the transcripts and frozen before any frame was seen; labelled blind | yes: 29% against 15% in everyday talk (p 0.005 over passages); as the shot's subject 12.6% against 4.7% | yes: the withdrawn subject's back share (§3.3) |
 | Should the face-angle prior weigh less **when the intent does not name the face**? | the 30 annotated moments, then 119 shots with intents written from text; confirmed on 45 new shots frozen beforehand | the direction holds (backs far commoner when the face is not named), but no weighting beat the current prior out of sample, and the reasons for a back read from the text **failed confirmation** on the new shots | no |
-| **Low angle for power, high angle for vulnerability**? | 652 shots of 44 passages from 9 episodes (someone scolds, orders or threatens, against everyday talk), within the same person, blind | not found: the dominant person from below 31% against 28% (p 0.40); the subordinate from above 18% against 26%, the wrong way. The camera follows the people's height and stance | devices kept for a story that asks for them |
+| **Low angle for power, high angle for vulnerability**? | 652 shots of 44 passages from 9 episodes (someone scolds, orders or threatens, against everyday talk), within the same person, blind | no large effect: the dominant person from below 31% against 28% (p 0.40); the subordinate from above 18% against 26%, the wrong way. The camera follows the people's height and stance | devices kept for a story that asks for them |
 | Is the camera at **the other party's eye line**? | 23 frames where two people's eyes differ in height | no: it predicts the camera's height worse than a fixed height (0.39 against 0.33 m mean error) | no; a camera-height prior instead (§3.2) |
+
+**The angle result and the literature.** Films are said to shoot power from below, and outside film this has been
+measured: Giessner et al. (2011) found powerful people shown from below more often in press and stock photographs,
+mostly where the context was about power, and people choosing pictures did the same. Baranowski and Hecht (2018)
+filmed actors at three heights: trust was highest at eye level, and the angle changed no rating of personality.
+Tomino (2024) states the rule (a low angle reads strong, a high one weak) and then why anime departs from it: a
+slight low angle is hard to draw, and some designs cannot be drawn from below at all. So the result here is of what
+directors of one medium chose, not of what viewers perceive, and with 114 and 141 shots a small effect (the 3 points
+observed) is not excluded.
 
 **What follows.** People agree on whom a moment is about, and the cue for it (who the others face) is in the scene,
 not in the director's frame. They do not agree on what a moment is for, so an intent has no ground truth to evaluate
@@ -538,6 +592,13 @@ exists, and what would address it.
   otherwise, the head as 0.15 of that, and the focal length as 35 mm, because no frame gave two usable vanishing
   points. A child, a seated person or a long lens therefore moves the rebuilt camera. *Effect:* camera height and
   distance are only as right as these defaults; the focal length cannot be studied at all (§3.2).
+- **The priors are fitted to the contrast the measure uses.** They are ratios against the search's random cameras,
+  and the measure ranks the director's camera among those cameras. Ranked by the priors alone the director's camera
+  is in the top 5% for 48% of the shots, in sample; the terms that are not priors reach 46% alone (§4.3). *Needs:*
+  the held-out run above, reported with the same split.
+- **Long shots are over-represented.** A frame every 10 s finds a 20 s shot always and a 2 s shot one time in five,
+  so fast cutting, reactions and action count for less in the priors than in the films. *Needs:* sampling by shot,
+  from detected cuts, or weights by each shot's length.
 - **The measure is a ranking.** "The director's camera in the top 5% of random valid cameras" says the score prefers
   what directors chose over chance; it does not say the search's own best camera is as good as the director's. The
   direct measure, the director's camera among the search's top 3, is harsh (more than one camera is good) and moves
@@ -545,7 +606,8 @@ exists, and what would address it.
 
 ### 6.2 The camera score
 
-- **It rewards the common choice.** The priors are frequencies, so a shot directors use rarely (a back, a wide
+- **It rewards the common choice.** The priors are frequencies, and what is common is partly what is cheap to make
+  (§3.2), so a shot directors use rarely (a back, a wide
   emotional shot, a high camera) scores low unless an intent asks for it (§4.4). This is by design, but it means the
   score cannot tell a rare shot that is right from one that is wrong; only the intent layer can, and §6.3 limits it.
 - **Some terms are stated rules, not measured ones.** Foreshortening of the action line and the aspect ratio have no
@@ -570,8 +632,15 @@ exists, and what would address it.
 - **A language model writes the intent.** Its answer is checked against the scene and the camera (§3.3), but where its
   judgement could be compared with people's (when the face matters, why someone is shown from behind) it did not
   match.
-- **Across cuts.** Intents that span several panels (each shot closer as tension rises) are not modelled; panels are
-  only kept on one side of the line and 30° apart.
+- **The camera moves, the people do not.** A director stages the people for the shot (who stands, who is in front,
+  who turns away) before placing the camera; here the storyboard model places them once per panel and the intent
+  only chooses a camera. `power` has one device, the low angle, which these films did not use (§4.5). *Needs:*
+  devices that are stagings, measured first, and a way for an intent to change the placement.
+- **Across cuts.** Each panel's camera is chosen with the earlier panels fixed: the side of the line is whatever the
+  first panel took, and nothing rewards a shot for differing from those before it, though contrast between shots
+  raises intensity and likeness lowers it (Block 2008): a back after three faces counts no more than a fourth
+  face. Galvane et al. (2015) choose a whole sequence at once by dynamic programming. Intents that span several panels (each shot closer as
+  tension rises) are not modelled.
 
 ### 6.4 The stage and the picture
 
@@ -593,17 +662,34 @@ exists, and what would address it.
 ## References
 
 - Arijon, D. (1976). *Grammar of the Film Language*. Focal Press.
+- Baranowski, A. M., Hecht, H. (2018). Effect of camera angle on perception of trust and attractiveness. *Empirical
+  Studies of the Arts*.
 - Bares, W., Thainimit, S., McDermott, S. (2000). A model for constraint-based camera planning. *AAAI Spring Symposium
   on Smart Graphics*.
 - Bian et al. (2026). *Look-Before-Move*: directorial intent as a semantic observation contract for viewpoint search.
+- Block, B. (2008). *The Visual Story*, 2nd ed. Focal Press.
+- Bordwell, D. (1997). *On the History of Film Style*. Harvard University Press.
+- Christie, M., Olivier, P., Normand, J.-M. (2008). Camera control in computer graphics. *Computer Graphics Forum*
+  27(8).
 - Cutting, J. E. (2015). The framing of characters in popular movies. *Art & Perception* 3(2).
+- Galvane, Q., Ronfard, R., Lino, C., Christie, M. (2015). Continuity editing for 3D animation. *AAAI 2015*.
+- Giessner, S. R., Ryan, M. K., Schubert, T. W., van Quaquebeke, N. (2011). The power of pictures: vertical picture
+  angles in power pictures. *Media Psychology* 14(4).
+- Gutmann, M. U., Hyvärinen, A. (2012). Noise-contrastive estimation of unnormalized statistical models, with
+  applications to natural image statistics. *Journal of Machine Learning Research* 13.
 - Jhala, A., Young, R. M. (2005). A discourse planning approach to cinematic camera control for narratives in virtual
   environments. *AAAI 2005*.
+- Jiang, H., Wang, B., Wang, X., Christie, M., Chen, B. (2020). Example-driven virtual cinematography by learning
+  camera behaviors. *ACM Transactions on Graphics* 39(4).
 - Katz, S. D. (1991). *Film Directing Shot by Shot*. Michael Wiese Productions.
 - Lai, Wu, Sanokho, Christie, Li (2014). A pattern-based tool for creating virtual cinematography.
+- Lino, C., Christie, M. (2015). Intuitive and efficient camera control with the Toric space. *ACM Transactions on
+  Graphics* 34(4).
 - Liu, L., Chen, R., Wolf, L., Cohen-Or, D. (2010). Optimizing photo composition. *Computer Graphics Forum* 29(2)
   (Eurographics 2010).
 - Mascelli, J. V. (1965). *The Five C's of Cinematography*. Cine/Grafic Publications.
+- Ronfard, R. (2021). Film directing for computer games and animation. *Computer Graphics Forum* 40(2).
+- Tomino, Y. (2024). *映像の原則* (The Principles of Moving Images), revised 2nd ed. Kinema Junposha.
 
 ---
 

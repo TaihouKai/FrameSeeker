@@ -7,7 +7,7 @@
 // whole composition score.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evalRef, rebuild, type RefFrame, type RefResult } from '../eval/index.ts';
+import { evalRef, PARTS, POOLS, rebuild, type RefFrame, type RefResult } from '../eval/index.ts';
 import { realize } from '../scene/index.ts';
 import { preview, type Objective, type Priors } from '../camera/index.ts';
 import { encodePng } from '../shared/png.ts';
@@ -59,4 +59,11 @@ console.log('\n' + JSON.stringify(summary));
 for (const [e, s] of Object.entries(episodes)) {
   console.log(`  ${e.padEnd(14)} top 5%: ${s.at_or_above_95}/${s.refs}  top-3: ${s.top3_hits}/${s.refs}  median ${s.median_percentile === null ? '-' : (s.median_percentile * 100).toFixed(0) + '%'}`);
 }
-writeFileSync(objective === 'full' ? 'out/eval/report.json' : `out/eval/report-${objective}.json`, JSON.stringify({ summary, episodes, results }, null, 1));
+// what carries the signal (the full objective only): the reference in the top 5% by each part of the score, among each
+// pool of random cameras; a rejected reference is a miss, a shot with no camera in the pool is left out
+const ablation = objective !== 'full' ? undefined : Object.fromEntries(POOLS.map((p) => [p, Object.fromEntries(Object.keys(PARTS).map((k) => {
+  const xs = results.filter((x) => x.rebuild_ok).map((x) => x.ref.ok ? x.ablation[p][k as keyof typeof PARTS] : 0).filter((x) => !isNaN(x));
+  return [k, `${xs.filter((x) => x >= 0.95).length}/${xs.length}`];
+}))]));
+if (ablation) { console.log('\ntop 5% by part of the score, among:'); for (const p of POOLS) console.log(`  ${p.padEnd(12)} ${Object.entries(ablation[p]).map(([k, v]) => `${k} ${v}`).join('  ')}`); }
+writeFileSync(objective === 'full' ? 'out/eval/report.json' : `out/eval/report-${objective}.json`, JSON.stringify({ summary, ...(ablation ? { ablation } : {}), episodes, results }, null, 1));

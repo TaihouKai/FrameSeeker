@@ -25,7 +25,31 @@ export interface RefResult {
   near_in_top3: boolean;
   /** per term: the reference's value and the mean over the best 10% of random cameras */
   terms: Partial<Record<Term, { ref: number; top10: number }>>;
+  /** what carries the signal: the reference's percentile by part of the score, among part of the random cameras */
+  ablation: Record<Pool, Record<Part, number>>;
 }
+
+/** The camera priors (measured against the search's own random cameras) and the three of them a camera rig sets alone. */
+const PRIORS: Term[] = ['face', 'tilt', 'roll', 'height', 'lead_room'], RIG: Term[] = ['height', 'tilt', 'roll'];
+const mean = (e: Evaluation, keep: (t: Term) => boolean) => {
+  let s = 0, n = 0;
+  for (const t of TERMS) if (keep(t) && e.terms[t] !== undefined) { s += Math.log(Math.max(0.02, e.terms[t]!)); n++; }
+  return n ? Math.exp(s / n) : 0;
+};
+/** Parts of the score (an unweighted geometric mean of the terms kept): is the ranking the priors' doing? */
+export const PARTS = {
+  full: (e: Evaluation) => e.total,
+  rig_priors: (e: Evaluation) => mean(e, (t) => RIG.includes(t)),
+  priors: (e: Evaluation) => mean(e, (t) => PRIORS.includes(t)),
+  no_priors: (e: Evaluation) => mean(e, (t) => !PRIORS.includes(t)),
+};
+export type Part = keyof typeof PARTS;
+/**
+ * The random cameras the reference is ranked among: all valid ones; those a person could hold (REACH, metres above
+ * the ground); those within SAME_HEIGHT of the reference's own height (so height decides nothing).
+ */
+export const POOLS = ['all', 'reach', 'same_height'] as const, REACH = [0.3, 2.5], SAME_HEIGHT = 0.3;
+export type Pool = typeof POOLS[number];
 
 /** Near the reference: looking the same way within 20° and at the focus from within ×2 the distance (the search's own "same shot"). */
 export const NEAR_ANGLE = 20, NEAR_RATIO = 2;
@@ -56,8 +80,16 @@ export function evalRef(r: RefFrame, opts: { n?: number; seed?: number; searchN?
   }
   // random cameras in the reference's format
   const next = judge.random(rng(opts.seed ?? 7), ['wide']);
-  const valid: Evaluation[] = [];
-  for (let i = 0; i < (opts.n ?? 3000); i++) { const e = judge.evaluate(next()); if (e.ok) valid.push(e); }
+  const valid: Evaluation[] = [], heights = new Map<Evaluation, number>();
+  for (let i = 0; i < (opts.n ?? 3000); i++) { const c = next(), e = judge.evaluate(c); if (e.ok) { valid.push(e); heights.set(e, c.pos[1] - world.groundY); } }
+  const refH = b.cam.pos[1] - world.groundY;
+  const pools: Record<Pool, Evaluation[]> = {
+    all: valid,
+    reach: valid.filter((e) => heights.get(e)! >= REACH[0] && heights.get(e)! <= REACH[1]),
+    same_height: valid.filter((e) => Math.abs(heights.get(e)! - refH) <= SAME_HEIGHT),
+  };
+  const ablation = Object.fromEntries(POOLS.map((p) => [p, Object.fromEntries(Object.entries(PARTS).map(([k, f]) =>
+    [k, ref.ok && pools[p].length ? pools[p].filter((e) => f(e) < f(ref)).length / pools[p].length : NaN]))])) as RefResult['ablation'];
   const below = valid.filter((e) => e.total < ref.total).length;
   valid.sort((x, y) => y.total - x.total);
   const best = valid.slice(0, Math.max(1, Math.ceil(valid.length / 10)));
@@ -73,7 +105,7 @@ export function evalRef(r: RefFrame, opts: { n?: number; seed?: number; searchN?
     id: r.id, estimated: b.estimated, rebuild_ok, reprojection_px: n ? Math.sqrt(se / n) : NaN,
     camera: { height: b.cam.pos[1], pitch_deg: Math.atan(b.cam.target[1] - b.cam.pos[1]) * 180 / Math.PI, focal: b.cam.focal },
     ref, percentile: valid.length ? below / valid.length : NaN, valid: valid.length,
-    top, near_in_top3: top.some((t) => t.angle < NEAR_ANGLE && t.distance_ratio < NEAR_RATIO), terms,
+    top, near_in_top3: top.some((t) => t.angle < NEAR_ANGLE && t.distance_ratio < NEAR_RATIO), terms, ablation,
   };
 }
 
