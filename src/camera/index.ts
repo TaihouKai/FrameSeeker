@@ -15,6 +15,7 @@ import type { Image } from '../shared/image.ts';
 import { context, evaluate, liuOnly, thirdsOnly, TERMS, type Evaluation } from './score.ts';
 import { sampler, search, type SearchOpts, type SearchResult } from './search.ts';
 import { preview as renderPreview } from './render.ts';
+import { layout3d } from './layout3d.ts';
 import { depthOf, faceAngleOf, gbuffer, keypoints, lineartOf, openposeOf, regionsOf, type Region } from './maps.ts';
 import { frame, pitch, type Cam } from './camera.ts';
 import { measure, samples, type Preference } from './view.ts';
@@ -98,6 +99,14 @@ export function shoot(w: World3D, opts: SearchOpts & { prefer?: Preference[]; ba
 /** Score one given camera (e.g. a user's own). */
 export function rateCamera(w: World3D, cam: Cam): Evaluation {
   return scorer(w).evaluate(cam);
+}
+
+/**
+ * The world and its cameras as one glTF 2.0 file (text): the 3D layout to open in Blender and draw over, each named
+ * camera in place.
+ */
+export function layout(w: World3D, cams: { name: string; cam: Cam }[]): string {
+  return layout3d(w.solved, w.world, cams);
 }
 
 /** The gray box seen by a camera, for people to look at (people in colours, focus red, skeletons, thirds grid). */

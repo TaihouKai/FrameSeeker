@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import type { RunResult, Storyboard } from './pipeline.ts';
 import type { Scene } from './scene/index.ts';
 import { hstack, toPng } from './shared/image.ts';
+import { layout } from './camera/index.ts';
 
 export const EXPORT_FORMAT = 'frameseeker-export/1';
 
@@ -57,7 +58,8 @@ export interface ExportShot {
   people: { id: string; face_angle: number; joints: (number[] | null)[] }[];
   note?: string;
 }
-export interface ExportPanel { panel: number; beat: unknown; intent: unknown; notes: string[]; shots: ExportShot[] }
+/** layout: the stage in 3D with each shot's camera (glTF 2.0), relative to the export */
+export interface ExportPanel { panel: number; beat: unknown; intent: unknown; notes: string[]; layout?: string; shots: ExportShot[] }
 export interface ExportManifest {
   format: typeof EXPORT_FORMAT;
   /** the FrameSeeker version that wrote it */
@@ -121,7 +123,10 @@ export function writeExport(r: RunResult, dir: string, meta: { version: string; 
         ...(s.note ? { note: s.note } : {}),
       };
     });
-    return { panel: pi + 1, beat: p.beat ?? null, intent: p.intent ?? null, notes: p.world.solved.notes, shots };
+    // the panel's stage in 3D with every shot's camera, for drawing over in a 3D tool
+    const layout3d = p.shots.length ? `panel-${pi + 1}/layout.gltf` : undefined;
+    if (layout3d) writeFileSync(join(dir, layout3d), layout(p.world, p.shots.map((s, si) => ({ name: `shot-${si + 1}`, cam: s.shot.cam }))));
+    return { panel: pi + 1, beat: p.beat ?? null, intent: p.intent ?? null, notes: p.world.solved.notes, ...(layout3d ? { layout: layout3d } : {}), shots };
   });
 
   let strip: string | undefined;

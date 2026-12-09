@@ -92,7 +92,8 @@ Everything after the language model is deterministic: a run from a story saves i
 that file again gives the same pictures with no model at all.
 
 **What a run writes** is an export folder: for each panel and camera a folder with the maps and masks, and
-`frameseeker.json` with every camera, score, region and planned joint. The format is documented in
+`frameseeker.json` with every camera, score, region and planned joint. Each panel also has `layout.gltf`: its
+stage in 3D with the chosen cameras in place, to open in Blender and draw over. The format is documented in
 [docs/EXPORT.md](docs/EXPORT.md), for use from any tool or script.
 
 From a checkout with Node ≥ 24, `npm install` and then `npm run frameseeker -- <same arguments>` does the same.

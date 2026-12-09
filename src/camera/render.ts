@@ -9,7 +9,7 @@ import type { Image } from '../shared/image.ts';
 import type { GBuffer } from './maps.ts';
 
 const LIGHT = norm([0.4, 0.8, 0.3]);
-const ACTOR_COLOURS: [number, number, number][] = [[220, 60, 60], [60, 110, 230], [60, 170, 90], [230, 150, 40], [150, 80, 200], [40, 180, 190]];
+export const ACTOR_COLOURS: [number, number, number][] = [[220, 60, 60], [60, 110, 230], [60, 170, 90], [230, 150, 40], [150, 80, 200], [40, 180, 190]];
 
 /** The gray-box preview: shaded geometry, actors in colours (focus first, red), lines bright, the damage tinted, thirds grid. */
 /**

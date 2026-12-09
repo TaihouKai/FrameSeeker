@@ -13,6 +13,7 @@ before any picture is made. It is plain PNGs and JSON so that any image tool can
   scene.json                  the set and cast, when the run started from a story
   storyboard.json             the strip (set, each panel's beat and intent): give it back to replay with no LLM
   strip.png                   the panels' first shots side by side (only with several panels)
+  panel-<p>/layout.gltf       the panel's stage in 3D with every shot's camera (glTF 2.0, below)
   panel-<p>/shot-<s>/         p from 1; s from 1 = the best camera for that panel
     preview.png               gray-box view: the set in grey, each person in a colour (RGB)
     depth.png                 depth, near = white, far = black (grey, 8 bit)
@@ -44,6 +45,7 @@ Region file names are the region ids with any character other than letters, digi
     "beat": null,                     // the instant (who is where, what happens), from a storyboard
     "intent": null,                   // what the shot must make the viewer understand
     "notes": [],                      // the solver's notes for this panel
+    "layout": "panel-1/layout.gltf",  // the stage in 3D with each shot's camera
     "shots": [ {
       "name": "shot-1", "dir": "panel-1/shot-1", "width": 1216, "height": 832,
       "files": { "preview": "preview.png", "depth": "depth.png", "lineart": "lineart.png", "pose": "pose.png" },
@@ -78,6 +80,19 @@ Region file names are the region ids with any character other than letters, digi
   the frame, `null` when hidden or out of frame (the nose and eyes of someone facing away). `face_angle`: 0 = facing
   the camera, 180 = their back to it.
 - A person can be in `people` (planned) but have no region (not visible in this shot).
+
+## The 3D layout (`panel-<p>/layout.gltf`)
+
+The panel's gray-box stage as one self-contained glTF 2.0 file (JSON with the buffer embedded), to open in a 3D tool
+and draw over: in Blender, File > Import > glTF 2.0. It is the same geometry the cameras were scored against, as
+triangles, not a model of the people: each person is capsules and spheres.
+
+- Metres, Y up, the scene's own coordinates (Blender turns Y up into its Z up on import).
+- One mesh per thing, named by its id: a person (`a`), a structure, a piece of the set (`<owner>-<label>`: the walls,
+  a desk). People have the preview's colours (the focus red); glass is see-through.
+- One camera per shot, named `shot-<s>` as in the manifest, at the shot's position, direction and roll, with its
+  vertical field of view and aspect ratio: looking through `shot-1` gives `shot-1/preview.png`'s framing.
+- Effects (beams, glows, damage) are not in it.
 
 ## Making one
 
