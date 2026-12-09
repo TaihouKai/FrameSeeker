@@ -67,8 +67,7 @@ describe('the storyboard checked with the camera; panels cut together', () => {
     const pos = (i: number, id: string) => r.panels[i].world.solved.actors.get(id)!.pos;
     const side = (i: number) => Math.sign(sideOf(r.panels[i].shots[0].shot.cam.pos, pos(i, 'ken'), pos(i, 'yuki')));
     expect(side(2)).toBe(side(0));
-    expect(Object.keys(r.panels[1].shots[0].shot.prefs!)).not.toContain('180°: ken–yuki as in panel 1');
-    expect(r.panels[2].shots[0].shot.prefs!['180°: ken–yuki as in panel 1']).toBe(1);
+    expect(Object.keys(r.panels[1].shots[0].shot.prefs!)).not.toContain('180°: ken–yuki');
   });
 
   it('CT6 someone who grieves or walks away is shown from behind about twice as often: the back bin rises, the rest stay', () => {

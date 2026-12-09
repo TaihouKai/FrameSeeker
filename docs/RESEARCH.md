@@ -60,10 +60,10 @@ A three-sentence story (the input was in Chinese; translated here), four picture
 
 | Panel | The instant (the LLM's beat) | What it must convey (the LLM's intent) | What the camera search found | Score |
 |---|---|---|---|---|
-| 1 | she slips chasing the bus | `scale(her, against: bus)` | a long lens (85 mm) down the street: the bus big, the two of them small | 0.952 |
-| 2 | she tries to get up, in pain | `face(her)`, `vulnerable(her)` | a high angle (35° down) on her bowed head | 0.842 |
+| 1 | she slips chasing the bus | `scale(her, against: bus)` | from above the street (4.2 m, 35 mm): the bus big, the two of them small | 0.879 |
+| 2 | she tries to get up, in pain | `face(her)`, `vulnerable(her)` | a high angle (32° down) on her bowed head | 0.852 |
 | 3 | the swollen ankle | `detail(her, right_foot)` | an insert: the camera 27 cm off the ground, on the ankle | 0.968 |
-| 4 | he crouches: "I'll carry you" | `together(him, her)`, `face(him)` | from the ground (22 cm), looking up at him past her; his face half turned away | 0.587 |
+| 4 | he crouches: "I'll carry you" | `together(him, her)`, `face(him)` | from near the ground (39 cm), looking up at him past her shoulder, on the side of the two of them where his face shows | 0.717 |
 
 The language model chose the ankle insert itself. The storyboard is saved
 ([`storyboards/sprain.json`](../storyboards/sprain.json)); given back, it replays the strip with no language model,
@@ -126,7 +126,7 @@ storyboard model does the découpage and places the people, its search does the 
 and its montage is two continuity rules (§6.3). Lino and Christie (2015) parametrise the cameras that hold two
 people at given places in the frame (the Toric space), which a random search does not exploit (§6.2). Galvane,
 Ronfard, Lino and Christie (2015) choose the cameras of a whole sequence by dynamic programming over shot quality,
-continuity and rhythm; FrameSeeker chooses panel by panel. Jiang et al. (2020) learn camera behaviour from film clips
+continuity and rhythm; FrameSeeker chooses panel by panel, except for the side of the line (§3.1). Jiang et al. (2020) learn camera behaviour from film clips
 and apply it to new animation; FrameSeeker's priors are a small, measured description of the same kind.
 
 ---
@@ -183,7 +183,9 @@ together (a face read up close and the same person small and alone), a thing no 
 the same instant drawn twice go back to the language model with the numbers.
 
 **Continuity.** The panels are cut together. While the same two people face each other, the camera keeps to one side
-of the line between them (the 180° rule). Two panels in a row about the same person differ by at least 30° or a shot
+of the line between them (the 180° rule): the side on which those panels together score best, not the one the first
+of them happens to take (in the strip of §1.1 the first panel gives up 0.07 so that the last can show his face:
+0.59 → 0.72). Two panels in a row about the same person differ by at least 30° or a shot
 size, so the cut does not jump (the 30° rule). An insert neither follows nor sets either rule.
 
 ### 3.2 The camera score
@@ -639,11 +641,13 @@ exists, and what would address it.
   who turns away) before placing the camera; here the storyboard model places them once per panel and the intent
   only chooses a camera. `power` has one device, the low angle, which these films did not use (§4.5). *Needs:*
   devices that are stagings, measured first, and a way for an intent to change the placement.
-- **Across cuts.** Each panel's camera is chosen with the earlier panels fixed: the side of the line is whatever the
-  first panel took, and nothing rewards a shot for differing from those before it, though contrast between shots
-  raises intensity and likeness lowers it (Block 2008): a back after three faces counts no more than a fourth
-  face. Galvane et al. (2015) choose a whole sequence at once by dynamic programming. Intents that span several panels (each shot closer as
-  tension rises) are not modelled.
+- **Across cuts.** Only the side of the line is chosen for several panels at once (§3.1). Cutting panel by panel
+  with every continuity rule costs little against no rule at all (on six saved strips, 0.06 in the sum of the four
+  panels' log scores on average, half of it now recovered by choosing the side), so a full search over sequences
+  (Galvane et al. 2015, by dynamic programming) has little left to gain on these rules. What is missing is what the
+  rules do not say: nothing rewards a shot for differing from those before it, though contrast between shots raises
+  intensity and likeness lowers it (Block 2008), so a back after three faces counts no more than a fourth face; and
+  intents that span several panels (each shot closer as tension rises) are not modelled.
 
 ### 6.4 The stage and the picture
 

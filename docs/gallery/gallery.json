@@ -635,14 +635,15 @@
      "why": "She is the one pitching forward mid-fall while chasing the bus."
     },
     "shot": {
-     "total": 0.952,
-     "height_m": 1.2,
-     "pitch_deg": 5,
-     "focal_mm": 85,
+     "total": 0.879,
+     "height_m": 4.24,
+     "pitch_deg": -6,
+     "focal_mm": 35,
      "aspect": "landscape"
     },
     "prefs": {
-     "scale(a, bus)": 1
+     "scale(a, bus)": 1,
+     "180°: a–b": 1
     }
    },
    {
@@ -662,16 +663,16 @@
      "why": "Her face shows the pain that stops her from getting up."
     },
     "shot": {
-     "total": 0.842,
-     "height_m": 2.1,
-     "pitch_deg": -35,
+     "total": 0.852,
+     "height_m": 2.03,
+     "pitch_deg": -32,
      "focal_mm": 85,
      "aspect": "landscape"
     },
     "prefs": {
-     "face(a)": 0.8905310602070874,
-     "vulnerable(a)": 0.9681815401735915,
-     "180°: a–b as in panel 1": 1,
+     "face(a)": 0.9674563493125696,
+     "vulnerable(a)": 0.8904375492013948,
+     "180°: a–b": 1,
      "30°: a new shot of a after panel 1": 1
     }
    },
@@ -719,16 +720,16 @@
      "why": "He gives in and offers to carry her, the story's turn."
     },
     "shot": {
-     "total": 0.587,
-     "height_m": 0.22,
-     "pitch_deg": 19,
+     "total": 0.717,
+     "height_m": 0.39,
+     "pitch_deg": 18,
      "focal_mm": 85,
      "aspect": "landscape"
     },
     "prefs": {
      "together(b, a)": 1,
-     "face(b)": 0.24492147689474736,
-     "180°: a–b as in panel 1": 1
+     "face(b)": 0.5027853277808364,
+     "180°: a–b": 1
     }
    }
   ]

@@ -123,8 +123,9 @@ onto her bowed face (the face only half met, 0.49: the two pull the camera diffe
   three things to convey that no single camera can show (a low angle on the one who scolds and a high angle on the one
   scolded; two faces turned away from each other), and the search dropped the hardest one, the face, every time. As
   panels, each carries one or two. The panels are cut together with the **180° rule** (Arijon; Katz): the line of
-  action is the panel's subject and the one they look at, face or approach (else the nearest person); once a panel's
-  camera stands on one side of it, later panels with the same two people keep to that side (a gate on the search:
+  action is the panel's subject and the one they look at, face or approach (else the nearest person); the panels
+  in a row with the same two people all keep to one side of it, the side on which they score best together (a gate
+  on the search:
   a camera half a metre across scores almost nothing; one on the line may go either way, as films cross it; an insert
   neither follows nor sets the line). Two panels in a row about the same person must differ by at least 30° around
   them or by a shot size (×1.5 in their height on the frame), the **30° rule** (Katz), or the cut reads as a jump: the

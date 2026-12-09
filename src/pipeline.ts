@@ -57,42 +57,66 @@ export async function runText(text: string, opts: RunOpts & { chat: Chat; focus?
 
 /**
  * From a storyboard (phases 3–6, no LLM): each panel's beat is solved on the set, its intent checked against it. The
- * panels are shot in order and cut together: while the same two people face each other, the camera keeps to the side
- * of the line between them it took first (the 180° rule); two panels in a row about the same person differ by 30° or
- * a shot size (the 30° rule). An insert neither follows nor sets either.
+ * panels are cut together. While the same two people face each other, every panel's camera keeps to one side of the
+ * line between them (the 180° rule): the side on which those panels together score best (the product of their best
+ * cameras' scores), not the side the first of them happens to take. Two panels in a row about the same person differ
+ * by 30° or a shot size (the 30° rule). An insert neither follows nor sets either.
  */
 export async function runStoryboard(board: Storyboard, opts: RunOpts = {}): Promise<RunResult> {
-  const notes: string[] = [], panels: PanelResult[] = [];
+  const notes: string[] = [];
   const k = opts.k ?? (board.panels.length > 1 ? 1 : 3);
-  let line: { pair: [string, string]; side: number; panel: number } | undefined;
-  let prev: { who: string; at: V3; cam: V3; scale: number } | undefined;
-  for (const [i, p] of board.panels.entries()) {
+  const preps = board.panels.map((p, i) => {
     let panel = p;
     if (p.intent) {
       const c = checkIntent(p.intent, p.beat ? atBeat(board.scene, p.beat) : board.scene);
       notes.push(...c.notes.map((x) => `panel ${i + 1}: ${x}`));
       panel = { ...p, intent: c.intent };
     }
-    const s = panelScene(board.scene, panel), world = realize(s, panel.beat ? board.scene : undefined);
-    const insert = !!s.moment.part;
-    const at = (id: string) => world.solved.actors.get(id)?.pos;
-    const keep: Preference[] = [];
-    const name = line && `180°: ${line.pair.join('–')} as in panel ${line.panel}`;
-    if (line && !insert && at(line.pair[0]) && at(line.pair[1])) keep.push(keepSide(at(line.pair[0])!, at(line.pair[1])!, line.side, name!));
-    const cut = prev && !insert && prev.who === s.moment.focus && at(prev.who) ? `30°: a new shot of ${prev.who} after panel ${i}` : undefined;
-    if (cut) keep.push(newShot(prev!.who, world.solved.actors.get(prev!.who)!.head, prev!, cut));
-    const r = await runPanel(s, world, panel, { ...opts, k }, keep);
-    panels.push(r);
-    const shot = r.shots[0]?.shot;
-    if (name && shot?.prefs?.[name] !== undefined && shot.prefs[name] < 0.5) notes.push(`panel ${i + 1}: crosses the line between ${line!.pair.join(' and ')} (180° rule): no good camera on panel ${line!.panel}'s side`);
-    if (cut && shot?.prefs?.[cut] !== undefined && shot.prefs[cut] < 0.5) notes.push(`panel ${i + 1}: a jump cut from panel ${i} (the 30° rule): no good camera far enough from the last`);
-    prev = !insert && shot ? { who: s.moment.focus, at: world.solved.actors.get(s.moment.focus)!.head, cam: shot.cam.pos, scale: shot.info.subject_size ?? 0 } : undefined;
-    if (insert || !shot) continue;
-    const pair = axis(world, s.moment.focus);
-    if (!pair) continue;
-    const d = sideOf(shot.cam.pos, at(pair[0])!, at(pair[1])!);
-    if (Math.abs(d) >= ON_LINE) line = { pair, side: Math.sign(d), panel: i + 1 };
-    else if (line && line.pair.join() !== pair.join()) line = undefined;
+    const scene = panelScene(board.scene, panel), world = realize(scene, panel.beat ? board.scene : undefined);
+    const insert = !!scene.moment.part;
+    return { i, panel, scene, world, insert, pair: insert ? null : axis(world, scene.moment.focus) };
+  });
+  type Prep = (typeof preps)[number];
+  // the runs: panels in a row whose line is between the same two people (a panel with no line of its own stays in the run)
+  const runs: { pair: [string, string] | null; panels: Prep[] }[] = [];
+  for (const x of preps) {
+    const last = runs[runs.length - 1];
+    if (last && (!x.pair || !last.pair || x.pair.join() === last.pair.join())) { last.panels.push(x); last.pair ??= x.pair; }
+    else runs.push({ pair: x.pair, panels: [x] });
+  }
+  type Prev = { who: string; at: V3; cam: V3; scale: number } | undefined;
+  const at = (x: Prep, id: string) => x.world.solved.actors.get(id)?.pos;
+  const held = (x: Prep, pair: [string, string] | null): pair is [string, string] => !!pair && !x.insert && !!at(x, pair[0]) && !!at(x, pair[1]);
+  /** One run shot in order on one side of its line (0: either side). */
+  const take = (run: (typeof runs)[number], side: number, prev: Prev) => {
+    const name = run.pair && `180°: ${run.pair.join('–')}`;
+    let sum = 0;
+    const shots: Shot[][] = [], broke: string[] = [], stood = new Set<number>();
+    for (const x of run.panels) {
+      const keep: Preference[] = [], focus = x.scene.moment.focus;
+      if (side && held(x, run.pair)) keep.push(keepSide(at(x, run.pair[0])!, at(x, run.pair[1])!, side, name!));
+      const cut = prev && !x.insert && prev.who === focus && at(x, focus) ? `30°: a new shot of ${focus} after panel ${x.i}` : undefined;
+      if (cut) keep.push(newShot(focus, x.world.solved.actors.get(focus)!.head, prev!, cut));
+      const found = shootPanel(x.world, x.panel, { ...opts, k }, keep), shot = found[0];
+      shots.push(found);
+      if (shot && held(x, run.pair)) { const d = sideOf(shot.cam.pos, at(x, run.pair[0])!, at(x, run.pair[1])!); if (Math.abs(d) >= ON_LINE) stood.add(Math.sign(d)); }
+      sum += Math.log(Math.max(1e-4, shot?.total ?? 0));
+      if (side && shot?.prefs?.[name!] !== undefined && shot.prefs[name!] < 0.5) broke.push(`panel ${x.i + 1}: crosses the line between ${run.pair!.join(' and ')} (180° rule): no good camera on the side the other panels take`);
+      if (cut && shot?.prefs?.[cut] !== undefined && shot.prefs[cut] < 0.5) broke.push(`panel ${x.i + 1}: a jump cut from panel ${x.i} (the 30° rule): no good camera far enough from the last`);
+      prev = !x.insert && shot ? { who: focus, at: x.world.solved.actors.get(focus)!.head, cam: shot.cam.pos, scale: shot.info.subject_size ?? 0 } : undefined;
+    }
+    return { sum, shots, broke, prev, crossed: stood.size > 1 };
+  };
+  const panels: PanelResult[] = [];
+  let prev: Prev;
+  for (const run of runs) {
+    // first with no side asked: if the panels' own best cameras do not cross the line, that is the answer; else the
+    // run is shot again on each side and the better one kept
+    const free = take(run, 0, prev);
+    const best = !free.crossed ? free : [1, -1].map((side) => take(run, side, prev)).reduce((a, b) => (b.sum > a.sum ? b : a));
+    notes.push(...best.broke);
+    prev = best.prev;
+    for (const [j, x] of run.panels.entries()) panels.push(await finishPanel(x.scene, x.world, x.panel, best.shots[j], opts));
   }
   return { built: null, panels, notes };
 }
@@ -132,9 +156,14 @@ function rateStrip(scene: Scene, board: Panel[], weights?: Partial<IntentWeights
   return { total: rs.reduce((a, r) => a + r.total, 0) / rs.length, terms };
 }
 
-async function runPanel(s: Scene, world: World3D, p: Panel, opts: RunOpts, extra: Preference[] = []): Promise<PanelResult> {
+/** Phase 4 for one panel: its intent's preferences and the continuity gates. */
+function shootPanel(world: World3D, p: Panel, opts: RunOpts, extra: Preference[] = []): Shot[] {
   const prefer = [...(p.intent ? preferences(p.intent, opts.intentWeights) : []), ...extra];
-  const { shots } = shoot(world, { k: opts.k ?? 3, ...opts.search, ...(prefer.length ? { prefer } : {}), ...(p.intent ? { backLift: backLift(p.intent, opts.intentWeights) } : {}) });
+  return shoot(world, { k: opts.k ?? 3, ...opts.search, ...(prefer.length ? { prefer } : {}), ...(p.intent ? { backLift: backLift(p.intent, opts.intentWeights) } : {}) }).shots;
+}
+
+/** Phases 5–6 for the cameras chosen. */
+async function finishPanel(s: Scene, world: World3D, p: Panel, shots: Shot[], opts: RunOpts): Promise<PanelResult> {
   const results: ShotResult[] = [];
   for (const shot of shots) {
     // every map at the output size, the preview too: whatever comes after lays them over one another
