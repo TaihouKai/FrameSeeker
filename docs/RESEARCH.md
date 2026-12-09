@@ -559,7 +559,9 @@ exist.
 
 **Outlets.** The [export format](EXPORT.md) and the [ComfyUI nodes](../comfyui/README.md) give every shot's plan as
 files or ComfyUI outlets (depth, line art, OpenPose, a mask and the scene's words per person and thing, the camera)
-and stop there: which model draws it, and how, is left to whoever wires them.
+and stop there: which model draws it, and how, is left to whoever wires them. The export also holds each panel's
+stage as a 3D file (glTF) with the chosen cameras in place, for an artist who would rather draw over the layout in
+a 3D tool than hand it to a model.
 
 **An adapter inside the pipeline.** A renderer gets the scene, the shot and its maps, and writes its own prompt. The
 first adapter (SDXL + ControlNet on ComfyUI) is archived on branch

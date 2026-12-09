@@ -113,12 +113,12 @@ from directions · `parts.ts` hands, feet and the parts an insert can be about �
 the focus (a pointing hand, a gaze) · `dress.ts` dressing by the kind of place (streets of buildings, a room's
 shell, a classroom's blackboard and desks).
 
-**`camera/`**: phases 4–5. Public: `shoot`, `rate`, `rateCamera`, `scorer`, `measure`, `maps`, `preview`, the
+**`camera/`**: phases 4–5. Public: `shoot`, `rate`, `rateCamera`, `scorer`, `measure`, `maps`, `preview`, `layout`, the
 continuity gates, camera geometry. `camera.ts` the pinhole camera and projection · `search.ts` sampling and local
 refinement · `score.ts` hard constraints and score terms · `priors.ts` the camera priors, one rule for every quantity the search varies, over the counts in `priors.json` ·
 `composition2d.ts` picture-plane composition (Liu et al. 2010) · `view.ts` what a camera shows, and preferences from
 outside · `continuity.ts` the 180° and 30° rules between shots · `maps.ts` the structure maps (one ray pass) ·
-`render.ts` the gray-box preview for people, read off the same ray pass.
+`render.ts` the gray-box preview for people, read off the same ray pass · `layout3d.ts` the stage and its cameras as glTF.
 
 **`intent/`**: what a shot is for. Public: `storyboard`, `review`, `checkIntent`, `preferences`, `backLift`,
 `applyIntent`, the vocabulary. `types.ts` the vocabulary: each kind of thing to convey written once (its arguments and what it means), and everything read from it (the check of an LLM's answer, labels, what it needs in frame, the LLM's vocabulary) · `devices.ts` the ways films convey each kind, one entry per kind, as preferences, with

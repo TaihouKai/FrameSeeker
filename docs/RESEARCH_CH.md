@@ -451,7 +451,8 @@ Liu 等 79 / 41 / 49 / 53 / 80 / 40%，三分法 76 / 49 / 63 / 47 / 81 / 71%。
 FrameSeeker 的输出是一个机位和一组结构图；任何能跟随深度和姿势的渲染器都可以据此作画。有两种形式。
 
 **输出口。** [导出格式](EXPORT.md)和 [ComfyUI 节点](../comfyui/README.md)把每个镜头的规划以文件或 ComfyUI 输出口的形式给出（深度、线稿、
-OpenPose、每个人和物的蒙版及场景描述、机位），到此为止：用哪个模型画、怎么画，由接线的人决定。
+OpenPose、每个人和物的蒙版及场景描述、机位），到此为止：用哪个模型画、怎么画，由接线的人决定。导出里还有每格舞台的 3D 文件（glTF），
+选中的机位已经摆好，供宁愿在 3D 软件里照着底稿画、而不是交给模型的画师使用。
 
 **流水线内的适配器。** 渲染器拿到场景、镜头及其结构图，自己写提示词。第一个适配器（ComfyUI 上的 SDXL + ControlNet）存档在分支
 [`archive/phase6-sdxl-comfy`](https://github.com/TaihouKai/FrameSeeker/tree/archive/phase6-sdxl-comfy)（标签
