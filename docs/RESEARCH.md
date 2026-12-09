@@ -518,6 +518,7 @@ took part but answered a different question (how the description singled people 
 | Do directors show a person **who grieves or walks away from behind** more often? | every shot of 26 passages from 3 episodes, chosen from the transcripts and frozen before any frame was seen; labelled blind | yes: 29% against 15% in everyday talk (p 0.005 over passages); as the shot's subject 12.6% against 4.7% | yes: the withdrawn subject's back share (§3.3) |
 | Should the face-angle prior weigh less **when the intent does not name the face**? | the 30 annotated moments, then 119 shots with intents written from text; confirmed on 45 new shots frozen beforehand | the direction holds (backs far commoner when the face is not named), but no weighting beat the current prior out of sample, and the reasons for a back read from the text **failed confirmation** on the new shots | no |
 | **Low angle for power, high angle for vulnerability**? | 652 shots of 44 passages from 9 episodes (someone scolds, orders or threatens, against everyday talk), within the same person, blind | no large effect: the dominant person from below 31% against 28% (p 0.40); the subordinate from above 18% against 26%, the wrong way. The camera follows the people's height and stance | devices kept for a story that asks for them |
+| Is the dominant person **on the right of the frame, drawn bigger or higher**? | the same 44 passages: 1077 labels of where a person is and faces, 425 of a pair in one frame; two blind rounds, calibrated on frames of known truth | not at the bar set beforehand (p < 0.01). On the right when both are in frame: 63% against 47% in everyday talk (p 0.12 over 18 passages); in the right half 64% against 43% (p 0.13). Head bigger 50%, higher 51%: nothing | no |
 | Is the camera at **the other party's eye line**? | 23 frames where two people's eyes differ in height | no: it predicts the camera's height worse than a fixed height (0.39 against 0.33 m mean error) | no; a camera-height prior instead (§3.2) |
 
 **The angle result and the literature.** Films are said to shoot power from below, and outside film this has been
@@ -528,6 +529,18 @@ Tomino (2024) states the rule (a low angle reads strong, a high one weak) and th
 slight low angle is hard to draw, and some designs cannot be drawn from below at all. So the result here is of what
 directors of one medium chose, not of what viewers perceive, and with 114 and 141 shots a small effect (the 3 points
 observed) is not excluded.
+
+**Sides and staging.** Tomino (2024) also gives the screen's two sides a meaning: the right is the upper side, where
+the strong stand, facing left. The numbers lean his way (the dominant person further right in 63% of two-person
+shots, in the right half 64% of the time against 43% for the same people in everyday talk) but do not reach the
+bar, and the reason is in how a scene is shot: the line fixes who is on which side for a whole passage, so a passage
+is one choice, not one per shot. Of 18 passages the dominant person is mostly on the right in 11, and in 13 the side
+never changes. Some 60 passages would be needed to tell an effect of this size from none. The subordinate person
+shows nothing (63% on the left against 61%). The staging a director might use instead of the angle, the dominant
+person bigger or higher in the frame, is not there either (50% and 51%); in everyday talk the same pairs show 73%
+and 87%, which is the people's own height and posture, as with the angle. The labels are a model's, checked against
+rendered frames of known truth (side swapped 0 of 105, facing 5 of 84, pair comparisons 1 of 42 to 1 of 87), not
+people's.
 
 **What follows.** People agree on whom a moment is about, and the cue for it (who the others face) is in the scene,
 not in the director's frame. They do not agree on what a moment is for, so an intent has no ground truth to evaluate
@@ -631,16 +644,19 @@ exists, and what would address it.
 - **No end-to-end evaluation, and no ground truth to build one.** Annotators agree on whom a moment is about but not
   on what it is for (§4.5), so no set of shots labelled by intent exists to test against. *Open:* whether intent can
   be asked in a form people answer alike, or whether attention (which they do agree on) is the part to evaluate.
-- **The devices are from the literature.** Of the two that could be measured, the share of backs for someone who
-  grieves or leaves was found; the low and high angles were not (§4.5). The device weights, the preference for the
+- **The devices are from the literature.** Of those that could be measured, the share of backs for someone who
+  grieves or leaves was found; the low and high angles, and the side of the frame, were not (§4.5). The device weights, the preference for the
   first thing to convey and the insert's size band are first choices.
 - **A language model writes the intent.** Its answer is checked against the scene and the camera (§3.3), but where its
   judgement could be compared with people's (when the face matters, why someone is shown from behind) it did not
   match.
 - **The camera moves, the people do not.** A director stages the people for the shot (who stands, who is in front,
   who turns away) before placing the camera; here the storyboard model places them once per panel and the intent
-  only chooses a camera. `power` has one device, the low angle, which these films did not use (§4.5). *Needs:*
-  devices that are stagings, measured first, and a way for an intent to change the placement.
+  only chooses a camera. `power` has one device, the low angle, which these films did not use (§4.5). The two
+  stagings that were measured for it, the dominant person bigger or higher in the frame, were not found either, and
+  the right side of the frame only as a tendency (§4.5), so none was added. *Needs:* other stagings to measure (who
+  stands and who sits, who is in front, who turns away), on more passages, and a way for an intent to change the
+  placement.
 - **Across cuts.** Only the side of the line is chosen for several panels at once (§3.1). Cutting panel by panel
   with every continuity rule costs little against no rule at all (on six saved strips, 0.06 in the sum of the four
   panels' log scores on average, half of it now recovered by choosing the side), so a full search over sequences
