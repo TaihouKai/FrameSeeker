@@ -12,10 +12,11 @@ face, what he sees, how small she is against the bus, the injured ankle). Everyt
 code: a gray-box 3D stage, a search over thousands of cameras for the best by one score, built from composition rules
 taken from the film and photography literature and measured against films, each picture's intent turned into
 preferences by the devices films use for it, and structure maps (depth, line art, OpenPose, a mask per person and
-thing) that carry the chosen shot to any image renderer. Measured on reference shots rebuilt from six anime episodes,
+thing) that carry the chosen shot to any image renderer. Measured on reference shots rebuilt from ten anime episodes,
 each scored once with the scorer frozen beforehand, the director's own camera ranks in the top 5% of the search's
-random valid cameras in **49 of 89 shots (55%)**, against 7% for the published composition score of Liu et al.
-(2010), 2% for the rule of thirds and 5% by chance.
+random valid cameras in **87 of 149 shots (58%)**, against 13% for the published composition score of Liu et al.
+(2010), 7% for the rule of thirds and 5% by chance; the current version, on four episodes of series it had never
+seen, reaches 38 of 60 (63%).
 
 **Contents:** [1 Introduction](#1-introduction) · [2 Related work](#2-related-work) · [3 Method](#3-method) ·
 [4 Evaluation](#4-evaluation) · [5 Rendering](#5-rendering) · [6 Limitations and open questions](#6-limitations-and-open-questions) ·
@@ -412,17 +413,19 @@ After the second held-out episode the action shot-scale prior was changed (the e
 wider); the next two were scored with that change already frozen. Before the last two, the scorer was changed using
 all six earlier episodes (the camera-tilt prior, the mannequin's proportions, room floors, glass). The last two come
 from series already used for development (same studios), so they are less independent than a new series would be;
-their frames themselves were never seen.
+their frames themselves were never seen. The latest four are the first run of the current scorer on series and
+studios it had never seen: four episodes that their rights holders stream free on their official channels, chosen
+before any frame was looked at, with the scorer and its priors frozen at `43523e0`.
 
 The frames and annotations are not in the repository (copyrighted footage); the evaluation code is in `src/eval/`.
 
 ### 4.2 Results
 
-| Director's camera in the top 5% | All held-out (6 episodes) | Latest held-out run (2 episodes) |
+| Director's camera in the top 5% | All held-out (10 episodes) | Latest held-out run (4 episodes, new series and studios) |
 |---|---|---|
-| **FrameSeeker's scorer** | **49 / 89 shots (55%)** | **13 / 30 (43%)** |
-| Liu et al. 2010's composition score, same constraints, same cameras | 6 / 89 (7%) | 4 / 30 (13%) |
-| Rule of thirds alone, same constraints, same cameras | 2 / 89 (2%) | 1 / 30 (3%) |
+| **FrameSeeker's scorer** | **87 / 149 shots (58%)** | **38 / 60 (63%)** |
+| Liu et al. 2010's composition score, same constraints, same cameras | 20 / 149 (13%) | 14 / 60 (23%) |
+| Rule of thirds alone, same constraints, same cameras | 10 / 149 (7%) | 8 / 60 (13%) |
 | Chance | 5% | 5% |
 
 Per episode:
@@ -435,15 +438,41 @@ Per episode:
 | GATE ep 6 | A-1 Pictures | `0d54cc0` | 11 / 15 | 0 / 15 | 0 / 15 | 1 / 15 |
 | Hyouka ep 16 | Kyoto Animation | `6c7a742` | 10 / 15 | 4 / 15 | 1 / 15 | 3 / 15 |
 | Mahouka ep 25 | Madhouse | `6c7a742` | 3 / 15 | 0 / 15 | 0 / 15 | 0 / 15 |
-| **Total** | | | **49 / 89 (55%)** | **6 / 89 (7%)** | **2 / 89 (2%)** | 16 / 89 |
+| Tokyo Revengers ep 25 | LIDEN FILMS | `43523e0` | 10 / 15 | 7 / 15 | 1 / 15 | 6 / 15 |
+| A Sign of Affection ep 1 | Ajia-do | `43523e0` | 11 / 15 | 5 / 15 | 4 / 15 | 6 / 15 |
+| Gundam Reconguista in G ep 2 | Sunrise | `43523e0` | 10 / 15 | 1 / 15 | 2 / 15 | 6 / 15 |
+| Shangri-La Frontier ep 1 | C2C | `43523e0` | 7 / 15 | 1 / 15 | 1 / 15 | 2 / 15 |
+| **Total** | | | **87 / 149 (58%)** | **20 / 149 (13%)** | **10 / 149 (7%)** | 36 / 149 |
 
 The baselines were computed with each frozen commit's own code, on the same cameras. Median percentile per episode,
-in the table's order: FrameSeeker 95 / 92 / 99 / 97 / 98 / 87%, Liu et al. 79 / 41 / 49 / 53 / 80 / 40%, thirds
-76 / 49 / 63 / 47 / 81 / 71%.
+in the table's order: FrameSeeker 95 / 92 / 99 / 97 / 98 / 87 / 99 / 97 / 98 / 89%, Liu et al. 79 / 41 / 49 / 53 /
+80 / 40 / 92 / 88 / 47 / 48%, thirds 76 / 49 / 63 / 47 / 81 / 71 / 74 / 84 / 73 / 66%.
 
 The weakest episode (3 / 15) fails on the known weak spots, not new ones: backs and profiles (5 shots lose most on the
 face-angle term), small figures in wide shots, subjects cut at a joint by the frame's edge, and one near top-down shot
 whose pitch had to be estimated. The scorer was not changed for it.
+
+**The latest run, read with its limits.** 38 of 60 (63%), median percentile 98%; no rebuild failed and no reference
+camera was rejected by the hard constraints. What qualifies the number:
+
+- *One annotator, who also built the scorer.* The frames were sampled by rule and the scorer was frozen first, but
+  the horizon, the head and foot points and the facing angles were marked by the same hand that wrote the terms.
+- *Most cameras' tilt was estimated by eye.* 35 of the 60 shots show no level line to measure, so their pitch is an
+  estimate; those reach 24 / 35, the 25 with a measured horizon 14 / 25. The better half is the less measured one.
+- *Five rebuilds are poor.* Their reprojection error is above 50 px (people marked by the head only); they are
+  counted as they came out, and four of them pass. Without the five it is 34 / 55 (62%).
+- *Wide and action shots stay weak:* 1 of 5 establishing shots and 1 of 4 action shots, against 36 of 51 for the
+  rest. The action shots are too few to say more.
+- *The baselines do better here than before* (Liu et al. 23%, thirds 13%), mostly on the two dialogue-heavy
+  episodes, where a subject near a third line at a medium distance is common.
+- 13 of the 60 sampled frames were replaced by the rule (close-ups; a head above 285 px of the 540 counts as one,
+  a line fixed while annotating and before any scoring). One annotation was corrected after the first attempt to
+  run stopped on it (two people standing on a machine had been given feet on the ground); nothing had been
+  summarised at that point and no score informed the correction.
+
+By part of the score, as §6.1 asked: the priors alone put the director's camera in the top 5% for 18 / 60 (30%),
+the terms that are not priors for 26 / 60 (43%), together 38 / 60. Out of sample the priors carry less than they do
+in sample (48%), the other terms about the same (46%).
 
 ### 4.3 After the held-out runs
 
@@ -483,7 +512,7 @@ score still puts the director's camera in the top 5% for 55% of the shots. Nor i
 that are not priors reach 46% by themselves, the priors 48%, the two together 67%. The priors' share is the one that
 was fitted to this very contrast, so the other terms' share is the safer evidence.
 
-**The current version has no held-out measurement of its own yet.**
+**Its held-out measurement is the latest run of §4.2:** 63% on four unseen series, against 67% in sample.
 
 ### 4.4 Discussion
 
@@ -491,9 +520,9 @@ was fitted to this very contrast, so the other terms' share is the safer evidenc
   others: both sit near chance. That is not a fault of Liu et al.'s method, which scores how a photograph is arranged
   on its plane. Choosing a camera is mostly about what that plane cannot see: how far, how high, from which side, at
   what tilt. The scorer's other terms carry the signal.
-- Each held-out figure belongs to the version frozen for it; the latest (13 / 30) comes from two episodes of series
-  already used for development.
-- 89 held-out shots from six episodes is a small sample, and every episode is anime.
+- Each held-out figure belongs to the version frozen for it; only the latest (38 / 60) belongs to the current
+  scorer, and it is the only run on series and studios the scorer had never seen.
+- 149 held-out shots from ten episodes is a small sample, every episode is anime, and one person annotated them.
 - Backs and wide shots stay weak, and the data says why: directors choose them less often than a random camera
   would, so a prior learned from what directors usually do ranks them low. Telling when a back is the right shot is a
   question of intent, not of composition (§3.3).
@@ -597,10 +626,11 @@ exists, and what would address it.
 
 ### 6.1 The evidence
 
-- **The current scorer has no held-out result.** The 55% of §4.2 belongs to the versions frozen for those runs; the
-  current priors were measured on all eleven development episodes, so its 67% (§4.3) is in sample, and leave one
-  episode out guards only against fitting a table to the episode it is tested on, not against the choices made while
-  looking at all of them. *Needs:* one frozen run on unseen episodes.
+- **The current scorer has one held-out result, from one annotator.** Frozen and run once on four episodes of
+  series and studios it had never seen, it puts the director's camera in the top 5% for 38 of 60 shots (63%; §4.2),
+  close to its 67% in sample. The annotator is also the scorer's author, 35 of the 60 camera tilts were estimated by
+  eye, and those are the shots that score better. *Needs:* annotation by people who did not build the scorer, and a
+  second annotator's agreement on the tilt.
 - **One medium, a narrow sample.** 164 reference shots from eleven anime episodes, 15 per episode. The sampling rules
   that make a frame measurable (a person at medium close-up or wider, a visible ground, no hugs or bent poses) leave
   out close-ups and inserts and thin out backs, so the priors describe the shots that can be rebuilt, not every shot.
@@ -611,8 +641,8 @@ exists, and what would address it.
   distance are only as right as these defaults; the focal length cannot be studied at all (§3.2).
 - **The priors are fitted to the contrast the measure uses.** They are ratios against the search's random cameras,
   and the measure ranks the director's camera among those cameras. Ranked by the priors alone the director's camera
-  is in the top 5% for 48% of the shots, in sample; the terms that are not priors reach 46% alone (§4.3). *Needs:*
-  the held-out run above, reported with the same split.
+  is in the top 5% for 48% of the shots, in sample; the terms that are not priors reach 46% alone (§4.3). Held
+  out, the same split gives 30% for the priors alone and 43% for the other terms (§4.2).
 - **Long shots are over-represented, with little effect.** A frame every 10 s finds a 20 s shot always and a 2 s
   shot one time in five: the reference shots last 5.7 s at the median, all shots of the eleven episodes 2.2 s (by
   detected cuts). Weighting each shot by the inverse of its chance of being sampled moves the priors' counts by a
@@ -677,7 +707,8 @@ exists, and what would address it.
 
 ### 6.5 What would settle the most
 
-1. A frozen held-out run of the current scorer on unseen episodes, from new series and studios (§6.1).
+1. Independent annotation of the held-out shots, with a second annotator, so the 63% does not rest on one hand
+   (§6.1).
 2. Reference shots beyond anime, with close-ups and inserts (§6.1).
 3. An intent question people answer alike, so the intent layer can be tested end to end (§6.3).
 4. A lighting layer, the largest device films have that the stage lacks (§6.2).

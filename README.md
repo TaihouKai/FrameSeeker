@@ -13,8 +13,8 @@ shot from the maps.*
 > the frame) and hands that decision over as maps. Which model draws it is up to you.
 
 How it decides, and how well it matches what directors do, is in the research write-up:
-**[docs/RESEARCH.md](docs/RESEARCH.md)**. In short: on reference shots from six held-out anime episodes, the
-director's own camera lands in FrameSeeker's top 5% for 55% of shots, against 7% for a published composition score
+**[docs/RESEARCH.md](docs/RESEARCH.md)**. In short: on reference shots from ten held-out anime episodes, the
+director's own camera lands in FrameSeeker's top 5% for 58% of shots, against 13% for a published composition score
 and 5% by chance.
 
 ## What you get
