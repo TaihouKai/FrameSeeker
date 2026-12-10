@@ -455,10 +455,26 @@ whose pitch had to be estimated. The scorer was not changed for it.
 **The latest run, read with its limits.** 38 of 60 (63%), median percentile 98%; no rebuild failed and no reference
 camera was rejected by the hard constraints. What qualifies the number:
 
-- *One annotator, who also built the scorer.* The frames were sampled by rule and the scorer was frozen first, but
-  the horizon, the head and foot points and the facing angles were marked by the same hand that wrote the terms.
-- *Most cameras' tilt was estimated by eye.* 35 of the 60 shots show no level line to measure, so their pitch is an
-  estimate; those reach 24 / 35, the 25 with a measured horizon 14 / 25. The better half is the less measured one.
+- *The first annotator also built the scorer, so the 60 frames were annotated twice more, blind.* Two further
+  annotators were given only the written annotation rules and the gridded frames: nothing about the scorer, its
+  terms or the first annotation. Their files were scored once each, unedited, with the same frozen scorer:
+
+  | Annotator | Top 5% | Measured a horizon in | Same subject as the author | Same pass / fail as the author |
+  |---|---|---|---|---|
+  | The author | 38 / 60 | 25 frames | | |
+  | Blind A | 39 / 60 | 21 | 53 / 60 | 49 / 60 (κ 0.60) |
+  | Blind B | 39 / 60 | 18 | 53 / 60 | 55 / 60 (κ 0.82) |
+
+  A and B agree with each other on 52 / 60 (κ 0.71). All three pass on 32 shots, none on 16, and at least two on
+  40 (67%). The rebuilt camera differs little between annotators: the median gap is 0.5° to 1.5° of pitch and
+  0.05 to 0.07 m of height, and the pitch differs by more than 10° on at most 3 shots. One of B's frames could not
+  be rebuilt (feet marked on a machine, the mistake the author first made on the same frame) and counts as a miss.
+  The blind annotators are instances of the same language model as the author, not people: they could not know
+  what the scorer rewards, but they may share a way of misreading a picture.
+- *Most cameras' tilt was estimated by eye.* 35 of the 60 shots show no level line the author could measure, so
+  their pitch is an estimate; those reach 24 / 35, the 25 with a measured horizon 14 / 25. The blind annotators show
+  the same split (27 / 39 against 12 / 21, and 29 / 42 against 10 / 18), so it comes from the shots, not from one
+  annotator's hand: frames with floor lines or a far horizon are the wider ones, where the scorer is weaker.
 - *Five rebuilds are poor.* Their reprojection error is above 50 px (people marked by the head only); they are
   counted as they came out, and four of them pass. Without the five it is 34 / 55 (62%).
 - *Wide and action shots stay weak:* 1 of 5 establishing shots and 1 of 4 action shots, against 36 of 51 for the
@@ -522,7 +538,8 @@ was fitted to this very contrast, so the other terms' share is the safer evidenc
   what tilt. The scorer's other terms carry the signal.
 - Each held-out figure belongs to the version frozen for it; only the latest (38 / 60) belongs to the current
   scorer, and it is the only run on series and studios the scorer had never seen.
-- 149 held-out shots from ten episodes is a small sample, every episode is anime, and one person annotated them.
+- 149 held-out shots from ten episodes is a small sample and every episode is anime. Only the latest 60 have been
+  annotated by more than one annotator.
 - Backs and wide shots stay weak, and the data says why: directors choose them less often than a random camera
   would, so a prior learned from what directors usually do ranks them low. Telling when a back is the right shot is a
   question of intent, not of composition (§3.3).
@@ -626,11 +643,11 @@ exists, and what would address it.
 
 ### 6.1 The evidence
 
-- **The current scorer has one held-out result, from one annotator.** Frozen and run once on four episodes of
-  series and studios it had never seen, it puts the director's camera in the top 5% for 38 of 60 shots (63%; §4.2),
-  close to its 67% in sample. The annotator is also the scorer's author, 35 of the 60 camera tilts were estimated by
-  eye, and those are the shots that score better. *Needs:* annotation by people who did not build the scorer, and a
-  second annotator's agreement on the tilt.
+- **The current scorer has one held-out result, and no human annotator but its author.** Frozen and run once on
+  four episodes of series and studios it had never seen, it puts the director's camera in the top 5% for 38 of 60
+  shots (63%; §4.2), close to its 67% in sample. Two blind re-annotations give 39 and 39 and agree with the author
+  on 49 and 55 of the 60 shots, but they were made by instances of the same language model. *Needs:* annotation by
+  people.
 - **One medium, a narrow sample.** 164 reference shots from eleven anime episodes, 15 per episode. The sampling rules
   that make a frame measurable (a person at medium close-up or wider, a visible ground, no hugs or bent poses) leave
   out close-ups and inserts and thin out backs, so the priors describe the shots that can be rebuilt, not every shot.
@@ -707,8 +724,8 @@ exists, and what would address it.
 
 ### 6.5 What would settle the most
 
-1. Independent annotation of the held-out shots, with a second annotator, so the 63% does not rest on one hand
-   (§6.1).
+1. Annotation of the held-out shots by people: the blind re-annotations agree with the author's, but all three
+   come from one language model (§6.1).
 2. Reference shots beyond anime, with close-ups and inserts (§6.1).
 3. An intent question people answer alike, so the intent layer can be tested end to end (§6.3).
 4. A lighting layer, the largest device films have that the stage lacks (§6.2).
