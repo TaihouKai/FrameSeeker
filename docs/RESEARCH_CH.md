@@ -1,7 +1,7 @@
 # FrameSeeker：从故事规划机位，构图规则在电影上测量
 
 *技术报告，FrameSeeker 0.3.0，2026 年 12 月。软件的用法见 [README](../README.md)；代码的组织见
-[DEVELOPING.md](DEVELOPING.md)。[English version](RESEARCH.md)。本文译自英文版，两者不一致时以英文版为准。*
+[DEVELOPING.md](DEVELOPING.md)。[English version](RESEARCH.md) · [日本語版](RESEARCH_JP.md)。本文译自英文版，两者不一致时以英文版为准。*
 
 ## 摘要
 

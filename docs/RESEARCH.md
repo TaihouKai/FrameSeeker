@@ -1,7 +1,7 @@
 # FrameSeeker: planning the camera from a story, with composition rules measured on films
 
 *Technical report, FrameSeeker 0.3.0, December 2026. How to use the software is in the [README](../README.md); how the
-code is organised, in [DEVELOPING.md](DEVELOPING.md). [中文版](RESEARCH_CH.md).*
+code is organised, in [DEVELOPING.md](DEVELOPING.md). [中文版](RESEARCH_CH.md) · [日本語版](RESEARCH_JP.md).*
 
 ## Abstract
 
