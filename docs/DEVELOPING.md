@@ -36,7 +36,9 @@ The research report is one report in three files (`RESEARCH.md`, `RESEARCH_CH.md
 governs). A change goes into all three: the tests (`tests/docs.test.ts`) fail when the files differ in structure
 (blocks, headings, figures, formulas, table shapes) or when a block's numbers differ between languages. The held-out
 results are written once, in `docs/data/heldout.json`; the tables between `<!-- gen:… -->` markers are generated from
-it by `npm run docs` and are not edited by hand.
+it by `npm run docs` and are not edited by hand. `npm run site` builds the reading page from the three files
+(`site/`, not committed: one page with a language switch and the held-out results as a chart); a push to `main`
+publishes it to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Releases
 

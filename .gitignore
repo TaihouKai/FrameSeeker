@@ -1,6 +1,7 @@
 dist/
 node_modules/
 out/
+/site/
 # local only: frames, videos, papers, design notes and experiments
 /refs/
 /papers/
