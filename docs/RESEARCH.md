@@ -421,15 +421,18 @@ The frames and annotations are not in the repository (copyrighted footage); the 
 
 ### 4.2 Results
 
+<!-- gen:heldout-summary -->
 | Director's camera in the top 5% | All held-out (10 episodes) | Latest held-out run (4 episodes, new series and studios) |
 |---|---|---|
 | **FrameSeeker's scorer** | **87 / 149 shots (58%)** | **38 / 60 (63%)** |
 | Liu et al. 2010's composition score, same constraints, same cameras | 20 / 149 (13%) | 14 / 60 (23%) |
 | Rule of thirds alone, same constraints, same cameras | 10 / 149 (7%) | 8 / 60 (13%) |
 | Chance | 5% | 5% |
+<!-- /gen -->
 
 Per episode:
 
+<!-- gen:heldout-episodes -->
 | Held-out episode | Studio | Scorer frozen at | FrameSeeker: top 5% | Liu et al.: top 5% | Thirds: top 5% | FrameSeeker: top 3 |
 |---|---|---|---|---|---|---|
 | Oregairu S1 ep 12 | Brain's Base | `4996aa6` | 8 / 15 | 1 / 15 | 1 / 15 | 3 / 15 |
@@ -443,10 +446,11 @@ Per episode:
 | Gundam Reconguista in G ep 2 | Sunrise | `43523e0` | 10 / 15 | 1 / 15 | 2 / 15 | 6 / 15 |
 | Shangri-La Frontier ep 1 | C2C | `43523e0` | 7 / 15 | 1 / 15 | 1 / 15 | 2 / 15 |
 | **Total** | | | **87 / 149 (58%)** | **20 / 149 (13%)** | **10 / 149 (7%)** | 36 / 149 |
+<!-- /gen -->
 
-The baselines were computed with each frozen commit's own code, on the same cameras. Median percentile per episode,
-in the table's order: FrameSeeker 95 / 92 / 99 / 97 / 98 / 87 / 99 / 97 / 98 / 89%, Liu et al. 79 / 41 / 49 / 53 /
-80 / 40 / 92 / 88 / 47 / 48%, thirds 76 / 49 / 63 / 47 / 81 / 71 / 74 / 84 / 73 / 66%.
+<!-- gen:heldout-medians -->
+The baselines were computed with each frozen commit's own code, on the same cameras. Median percentile per episode, in the table's order: FrameSeeker 95 / 92 / 99 / 97 / 98 / 87 / 99 / 97 / 98 / 89%, Liu et al. 79 / 41 / 49 / 53 / 80 / 40 / 92 / 88 / 47 / 48%, thirds 76 / 49 / 63 / 47 / 81 / 71 / 74 / 84 / 73 / 66%.
+<!-- /gen -->
 
 The weakest episode (3 / 15) fails on the known weak spots, not new ones: backs and profiles (5 shots lose most on the
 face-angle term), small figures in wide shots, subjects cut at a joint by the frame's edge, and one near top-down shot

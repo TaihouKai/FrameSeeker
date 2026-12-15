@@ -15,7 +15,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "gallery": "node src/cli/gallery.ts",
-    "build:bin": "node scripts/build-bin.ts"
+    "build:bin": "node scripts/build-bin.ts",
+    "docs": "node scripts/docs.ts"
   },
   "engines": {
     "node": ">=24"

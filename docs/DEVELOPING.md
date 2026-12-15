@@ -28,8 +28,15 @@ node tests).
 | `npm run priors [-- --exclude <episode> --out <file>]` | — | measures the camera priors on the annotated film frames (local data) into `src/camera/priors.json`; with `--exclude`, without one episode |
 | `npm run eval [-- --objective liu\|thirds] [--priors <file>]` | — | the scorer (or a baseline) against the annotated film frames (local data, not in the repository); `--priors` scores with other priors (leave one episode out: measured with `--exclude`) |
 | `npm run refs:select` | — | sampling reference frames by the fixed rules (local data) |
+| `npm run docs [-- --check]` | — | the research report's result tables, rewritten in all three languages from `docs/data/heldout.json`; then checks that the three reports agree |
 
 Example stories are in `stories/`, scenes in `scenes/`, saved strips in `storyboards/`, intents in `intents/`.
+
+The research report is one report in three files (`RESEARCH.md`, `RESEARCH_CH.md`, `RESEARCH_JP.md`; English
+governs). A change goes into all three: the tests (`tests/docs.test.ts`) fail when the files differ in structure
+(blocks, headings, figures, formulas, table shapes) or when a block's numbers differ between languages. The held-out
+results are written once, in `docs/data/heldout.json`; the tables between `<!-- gen:… -->` markers are generated from
+it by `npm run docs` and are not edited by hand.
 
 ## Releases
 

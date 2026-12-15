@@ -1,0 +1,254 @@
+{
+  "episodes": [
+    {
+      "title": {
+        "en": "Oregairu S1 ep 12",
+        "zh": "Oregairu S1 ep 12",
+        "ja": "やはり俺の青春ラブコメはまちがっている。第 12 話"
+      },
+      "studio": {
+        "en": "Brain's Base",
+        "zh": "Brain's Base",
+        "ja": "ブレインズ・ベース"
+      },
+      "commit": "4996aa6",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 8,
+        "liu": 1,
+        "thirds": 1
+      },
+      "top3": 3,
+      "median": {
+        "frameseeker": 95,
+        "liu": 79,
+        "thirds": 76
+      }
+    },
+    {
+      "title": {
+        "en": "Log Horizon ep 4",
+        "zh": "Log Horizon ep 4",
+        "ja": "ログ・ホライズン 第 4 話"
+      },
+      "studio": {
+        "en": "Satelight",
+        "zh": "Satelight",
+        "ja": "サテライト"
+      },
+      "commit": "763dc6c",
+      "shots": 14,
+      "top5": {
+        "frameseeker": 5,
+        "liu": 0,
+        "thirds": 0
+      },
+      "top3": 5,
+      "median": {
+        "frameseeker": 92,
+        "liu": 41,
+        "thirds": 49
+      }
+    },
+    {
+      "title": {
+        "en": "Mahouka ep 22",
+        "zh": "Mahouka ep 22",
+        "ja": "魔法科高校の劣等生 第 22 話"
+      },
+      "studio": {
+        "en": "Madhouse",
+        "zh": "Madhouse",
+        "ja": "マッドハウス"
+      },
+      "commit": "0d54cc0",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 12,
+        "liu": 1,
+        "thirds": 0
+      },
+      "top3": 4,
+      "median": {
+        "frameseeker": 99,
+        "liu": 49,
+        "thirds": 63
+      }
+    },
+    {
+      "title": {
+        "en": "GATE ep 6",
+        "zh": "GATE ep 6",
+        "ja": "GATE 自衛隊 彼の地にて、斯く戦えり 第 6 話"
+      },
+      "studio": {
+        "en": "A-1 Pictures",
+        "zh": "A-1 Pictures",
+        "ja": "A-1 Pictures"
+      },
+      "commit": "0d54cc0",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 11,
+        "liu": 0,
+        "thirds": 0
+      },
+      "top3": 1,
+      "median": {
+        "frameseeker": 97,
+        "liu": 53,
+        "thirds": 47
+      }
+    },
+    {
+      "title": {
+        "en": "Hyouka ep 16",
+        "zh": "Hyouka ep 16",
+        "ja": "氷菓 第 16 話"
+      },
+      "studio": {
+        "en": "Kyoto Animation",
+        "zh": "Kyoto Animation",
+        "ja": "京都アニメーション"
+      },
+      "commit": "6c7a742",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 10,
+        "liu": 4,
+        "thirds": 1
+      },
+      "top3": 3,
+      "median": {
+        "frameseeker": 98,
+        "liu": 80,
+        "thirds": 81
+      }
+    },
+    {
+      "title": {
+        "en": "Mahouka ep 25",
+        "zh": "Mahouka ep 25",
+        "ja": "魔法科高校の劣等生 第 25 話"
+      },
+      "studio": {
+        "en": "Madhouse",
+        "zh": "Madhouse",
+        "ja": "マッドハウス"
+      },
+      "commit": "6c7a742",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 3,
+        "liu": 0,
+        "thirds": 0
+      },
+      "top3": 0,
+      "median": {
+        "frameseeker": 87,
+        "liu": 40,
+        "thirds": 71
+      }
+    },
+    {
+      "title": {
+        "en": "Tokyo Revengers ep 25",
+        "zh": "Tokyo Revengers ep 25",
+        "ja": "東京リベンジャーズ 聖夜決戦編 第 25 話"
+      },
+      "studio": {
+        "en": "LIDEN FILMS",
+        "zh": "LIDEN FILMS",
+        "ja": "ライデンフィルム"
+      },
+      "commit": "43523e0",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 10,
+        "liu": 7,
+        "thirds": 1
+      },
+      "top3": 6,
+      "median": {
+        "frameseeker": 99,
+        "liu": 92,
+        "thirds": 74
+      }
+    },
+    {
+      "title": {
+        "en": "A Sign of Affection ep 1",
+        "zh": "A Sign of Affection ep 1",
+        "ja": "ゆびさきと恋々 第 1 話"
+      },
+      "studio": {
+        "en": "Ajia-do",
+        "zh": "Ajia-do",
+        "ja": "亜細亜堂"
+      },
+      "commit": "43523e0",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 11,
+        "liu": 5,
+        "thirds": 4
+      },
+      "top3": 6,
+      "median": {
+        "frameseeker": 97,
+        "liu": 88,
+        "thirds": 84
+      }
+    },
+    {
+      "title": {
+        "en": "Gundam Reconguista in G ep 2",
+        "zh": "Gundam Reconguista in G ep 2",
+        "ja": "ガンダム Gのレコンギスタ 第 2 話"
+      },
+      "studio": {
+        "en": "Sunrise",
+        "zh": "Sunrise",
+        "ja": "サンライズ"
+      },
+      "commit": "43523e0",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 10,
+        "liu": 1,
+        "thirds": 2
+      },
+      "top3": 6,
+      "median": {
+        "frameseeker": 98,
+        "liu": 47,
+        "thirds": 73
+      }
+    },
+    {
+      "title": {
+        "en": "Shangri-La Frontier ep 1",
+        "zh": "Shangri-La Frontier ep 1",
+        "ja": "シャングリラ・フロンティア 第 1 話"
+      },
+      "studio": {
+        "en": "C2C",
+        "zh": "C2C",
+        "ja": "C2C"
+      },
+      "commit": "43523e0",
+      "shots": 15,
+      "top5": {
+        "frameseeker": 7,
+        "liu": 1,
+        "thirds": 1
+      },
+      "top3": 2,
+      "median": {
+        "frameseeker": 89,
+        "liu": 48,
+        "thirds": 66
+      }
+    }
+  ]
+}
