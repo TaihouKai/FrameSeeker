@@ -1,6 +1,7 @@
 {
   "episodes": [
     {
+      "id": "oregairu-12",
       "title": {
         "en": "Oregairu S1 ep 12",
         "zh": "Oregairu S1 ep 12",
@@ -23,9 +24,27 @@
         "frameseeker": 95,
         "liu": 79,
         "thirds": 76
-      }
+      },
+      "results": [
+        { "frame": 19, "intent": "emotion", "frameseeker": 97.8, "liu": null, "thirds": 92 },
+        { "frame": 51, "intent": "emotion", "frameseeker": 97.8, "liu": null, "thirds": 22 },
+        { "frame": 52, "intent": "emotion", "frameseeker": 0, "liu": null, "thirds": 0 },
+        { "frame": 60, "intent": "emotion", "frameseeker": 73.6, "liu": null, "thirds": 99 },
+        { "frame": 50, "intent": "scale", "frameseeker": 34.3, "liu": null, "thirds": 92 },
+        { "frame": 59, "intent": "emotion", "frameseeker": 55.9, "liu": null, "thirds": 26 },
+        { "frame": 68, "intent": "emotion", "frameseeker": 91.7, "liu": null, "thirds": 52 },
+        { "frame": 75, "intent": "emotion", "frameseeker": 100, "liu": null, "thirds": 83 },
+        { "frame": 110, "intent": "emotion", "frameseeker": 0, "liu": null, "thirds": 0 },
+        { "frame": 114, "intent": "emotion", "frameseeker": 99.1, "liu": null, "thirds": 23 },
+        { "frame": 123, "intent": "emotion", "frameseeker": 97.8, "liu": null, "thirds": 24 },
+        { "frame": 111, "intent": "emotion", "frameseeker": 98.1, "liu": null, "thirds": 92 },
+        { "frame": 120, "intent": "emotion", "frameseeker": 97.3, "liu": null, "thirds": 94 },
+        { "frame": 126, "intent": "emotion", "frameseeker": 77.9, "liu": null, "thirds": 76 },
+        { "frame": 130, "intent": "emotion", "frameseeker": 95.4, "liu": null, "thirds": 68 }
+      ]
     },
     {
+      "id": "loghorizon-04",
       "title": {
         "en": "Log Horizon ep 4",
         "zh": "Log Horizon ep 4",
@@ -48,9 +67,26 @@
         "frameseeker": 92,
         "liu": 41,
         "thirds": 49
-      }
+      },
+      "results": [
+        { "frame": 19, "intent": "emotion", "frameseeker": 90.7, "liu": null, "thirds": 49 },
+        { "frame": 31, "intent": "emotion", "frameseeker": 96.3, "liu": null, "thirds": 43 },
+        { "frame": 41, "intent": "emotion", "frameseeker": 94.4, "liu": null, "thirds": 49 },
+        { "frame": 47, "intent": "scale", "frameseeker": 98.4, "liu": null, "thirds": 85 },
+        { "frame": 56, "intent": "action", "frameseeker": 0, "liu": null, "thirds": 0 },
+        { "frame": 59, "intent": "action", "frameseeker": 86.6, "liu": null, "thirds": 37 },
+        { "frame": 64, "intent": "action", "frameseeker": 91.8, "liu": null, "thirds": 23 },
+        { "frame": 73, "intent": "action", "frameseeker": 77.4, "liu": null, "thirds": 40 },
+        { "frame": 83, "intent": "action", "frameseeker": 95.9, "liu": null, "thirds": 81 },
+        { "frame": 89, "intent": "action", "frameseeker": 99.8, "liu": null, "thirds": 85 },
+        { "frame": 105, "intent": "action", "frameseeker": 58.8, "liu": null, "thirds": 67 },
+        { "frame": 111, "intent": "action", "frameseeker": 100, "liu": null, "thirds": 88 },
+        { "frame": 122, "intent": "action", "frameseeker": 87.5, "liu": null, "thirds": 66 },
+        { "frame": 127, "intent": "action", "frameseeker": 81.2, "liu": null, "thirds": 7 }
+      ]
     },
     {
+      "id": "mahouka-22",
       "title": {
         "en": "Mahouka ep 22",
         "zh": "Mahouka ep 22",
@@ -73,9 +109,27 @@
         "frameseeker": 99,
         "liu": 49,
         "thirds": 63
-      }
+      },
+      "results": [
+        { "frame": 18, "intent": "scale", "frameseeker": 75.7, "liu": null, "thirds": 37 },
+        { "frame": 29, "intent": "emotion", "frameseeker": 99.4, "liu": null, "thirds": 33 },
+        { "frame": 30, "intent": "emotion", "frameseeker": 98.6, "liu": null, "thirds": 71 },
+        { "frame": 49, "intent": "scale", "frameseeker": 92.9, "liu": null, "thirds": 22 },
+        { "frame": 51, "intent": "emotion", "frameseeker": 99.9, "liu": null, "thirds": 25 },
+        { "frame": 77, "intent": "emotion", "frameseeker": 99.2, "liu": null, "thirds": 63 },
+        { "frame": 64, "intent": "emotion", "frameseeker": 96.3, "liu": null, "thirds": 71 },
+        { "frame": 78, "intent": "emotion", "frameseeker": 100, "liu": null, "thirds": 66 },
+        { "frame": 83, "intent": "emotion", "frameseeker": 98.9, "liu": null, "thirds": 49 },
+        { "frame": 92, "intent": "emotion", "frameseeker": 100, "liu": null, "thirds": 21 },
+        { "frame": 97, "intent": "emotion", "frameseeker": 99.5, "liu": null, "thirds": 89 },
+        { "frame": 102, "intent": "action", "frameseeker": 99.8, "liu": null, "thirds": 73 },
+        { "frame": 111, "intent": "action", "frameseeker": 45.5, "liu": null, "thirds": 69 },
+        { "frame": 120, "intent": "emotion", "frameseeker": 99.9, "liu": null, "thirds": 69 },
+        { "frame": 129, "intent": "emotion", "frameseeker": 99.9, "liu": null, "thirds": 63 }
+      ]
     },
     {
+      "id": "gate-06",
       "title": {
         "en": "GATE ep 6",
         "zh": "GATE ep 6",
@@ -98,9 +152,27 @@
         "frameseeker": 97,
         "liu": 53,
         "thirds": 47
-      }
+      },
+      "results": [
+        { "frame": 27, "intent": "emotion", "frameseeker": 84.1, "liu": null, "thirds": 56 },
+        { "frame": 49, "intent": "action", "frameseeker": 48.9, "liu": null, "thirds": 13 },
+        { "frame": 61, "intent": "action", "frameseeker": 2.2, "liu": null, "thirds": 16 },
+        { "frame": 69, "intent": "action", "frameseeker": 99.9, "liu": null, "thirds": 53 },
+        { "frame": 80, "intent": "emotion", "frameseeker": 97.3, "liu": null, "thirds": 44 },
+        { "frame": 78, "intent": "emotion", "frameseeker": 96.9, "liu": null, "thirds": 13 },
+        { "frame": 89, "intent": "emotion", "frameseeker": 98.5, "liu": null, "thirds": 32 },
+        { "frame": 92, "intent": "emotion", "frameseeker": 98.1, "liu": null, "thirds": 55 },
+        { "frame": 97, "intent": "scale", "frameseeker": 43.4, "liu": null, "thirds": 59 },
+        { "frame": 101, "intent": "emotion", "frameseeker": 95.9, "liu": null, "thirds": 56 },
+        { "frame": 104, "intent": "emotion", "frameseeker": 99, "liu": null, "thirds": 17 },
+        { "frame": 108, "intent": "emotion", "frameseeker": 100, "liu": null, "thirds": 65 },
+        { "frame": 117, "intent": "emotion", "frameseeker": 97.3, "liu": null, "thirds": 51 },
+        { "frame": 120, "intent": "emotion", "frameseeker": 99.9, "liu": null, "thirds": 47 },
+        { "frame": 131, "intent": "emotion", "frameseeker": 100, "liu": null, "thirds": 41 }
+      ]
     },
     {
+      "id": "hyouka-16",
       "title": {
         "en": "Hyouka ep 16",
         "zh": "Hyouka ep 16",
@@ -123,9 +195,27 @@
         "frameseeker": 98,
         "liu": 80,
         "thirds": 81
-      }
+      },
+      "results": [
+        { "frame": 3, "intent": "emotion", "frameseeker": 91.7, "liu": 99.8, "thirds": 91.9 },
+        { "frame": 29, "intent": "emotion", "frameseeker": 97.1, "liu": 99, "thirds": 99.1 },
+        { "frame": 36, "intent": "emotion", "frameseeker": 93.8, "liu": 59.4, "thirds": 57.2 },
+        { "frame": 52, "intent": "emotion", "frameseeker": 55.1, "liu": 93.9, "thirds": 89.3 },
+        { "frame": 58, "intent": "emotion", "frameseeker": 98.9, "liu": 97.9, "thirds": 86.8 },
+        { "frame": 68, "intent": "emotion", "frameseeker": 78, "liu": 21.2, "thirds": 42.3 },
+        { "frame": 71, "intent": "emotion", "frameseeker": 99.6, "liu": 49.4, "thirds": 53.6 },
+        { "frame": 77, "intent": "emotion", "frameseeker": 98, "liu": 77.6, "thirds": 61.7 },
+        { "frame": 85, "intent": "emotion", "frameseeker": 100, "liu": 48.8, "thirds": 70.4 },
+        { "frame": 95, "intent": "emotion", "frameseeker": 98.8, "liu": 93.2, "thirds": 83.1 },
+        { "frame": 102, "intent": "emotion", "frameseeker": 97.7, "liu": 80.4, "thirds": 80 },
+        { "frame": 109, "intent": "emotion", "frameseeker": 100, "liu": 65.3, "thirds": 88.8 },
+        { "frame": 119, "intent": "emotion", "frameseeker": 99.8, "liu": 97.7, "thirds": 81.2 },
+        { "frame": 130, "intent": "emotion", "frameseeker": 100, "liu": 94.7, "thirds": 90.5 },
+        { "frame": 139, "intent": "emotion", "frameseeker": 87.9, "liu": 36.9, "thirds": 66 }
+      ]
     },
     {
+      "id": "mahouka-25",
       "title": {
         "en": "Mahouka ep 25",
         "zh": "Mahouka ep 25",
@@ -148,9 +238,27 @@
         "frameseeker": 87,
         "liu": 40,
         "thirds": 71
-      }
+      },
+      "results": [
+        { "frame": 18, "intent": "action", "frameseeker": 85.4, "liu": 13.6, "thirds": 19.9 },
+        { "frame": 21, "intent": "emotion", "frameseeker": 50.2, "liu": 92.9, "thirds": 74.7 },
+        { "frame": 29, "intent": "scale", "frameseeker": 86.8, "liu": 6.2, "thirds": 13.2 },
+        { "frame": 33, "intent": "scale", "frameseeker": 86.7, "liu": 39.6, "thirds": 27 },
+        { "frame": 37, "intent": "emotion", "frameseeker": 97.2, "liu": 42.5, "thirds": 62.5 },
+        { "frame": 41, "intent": "emotion", "frameseeker": 100, "liu": 42.9, "thirds": 73.8 },
+        { "frame": 56, "intent": "action", "frameseeker": 32.5, "liu": 85.6, "thirds": 86.5 },
+        { "frame": 65, "intent": "emotion", "frameseeker": 81.9, "liu": 47.3, "thirds": 83.8 },
+        { "frame": 71, "intent": "action", "frameseeker": 79.1, "liu": 9.9, "thirds": 9.9 },
+        { "frame": 77, "intent": "action", "frameseeker": 93.1, "liu": 56.5, "thirds": 76.4 },
+        { "frame": 83, "intent": "emotion", "frameseeker": 94.2, "liu": 2.5, "thirds": 6.6 },
+        { "frame": 97, "intent": "scale", "frameseeker": 76.6, "liu": 16.1, "thirds": 74.3 },
+        { "frame": 107, "intent": "action", "frameseeker": 53.9, "liu": 24.1, "thirds": 71.2 },
+        { "frame": 117, "intent": "action", "frameseeker": 92.8, "liu": 58.8, "thirds": 91.6 },
+        { "frame": 125, "intent": "emotion", "frameseeker": 99.6, "liu": 9.3, "thirds": 11.1 }
+      ]
     },
     {
+      "id": "tokyorev-25",
       "title": {
         "en": "Tokyo Revengers ep 25",
         "zh": "Tokyo Revengers ep 25",
@@ -173,9 +281,27 @@
         "frameseeker": 99,
         "liu": 92,
         "thirds": 74
-      }
+      },
+      "results": [
+        { "frame": 2, "intent": "emotion", "frameseeker": 99.1, "liu": 73.7, "thirds": 66.2 },
+        { "frame": 18, "intent": "emotion", "frameseeker": 97.5, "liu": 58.2, "thirds": 58 },
+        { "frame": 27, "intent": "emotion", "frameseeker": 94.4, "liu": 92.4, "thirds": 72.2 },
+        { "frame": 33, "intent": "emotion", "frameseeker": 93.7, "liu": 17.3, "thirds": 18.9 },
+        { "frame": 36, "intent": "emotion", "frameseeker": 79.3, "liu": 96.4, "thirds": 93.5 },
+        { "frame": 70, "intent": "emotion", "frameseeker": 99.7, "liu": 99.6, "thirds": 94.7 },
+        { "frame": 75, "intent": "emotion", "frameseeker": 99.1, "liu": 100, "thirds": 95.5 },
+        { "frame": 85, "intent": "emotion", "frameseeker": 99.3, "liu": 50.3, "thirds": 42.6 },
+        { "frame": 88, "intent": "emotion", "frameseeker": 98.8, "liu": 10.9, "thirds": 9.3 },
+        { "frame": 95, "intent": "emotion", "frameseeker": 99.9, "liu": 34.9, "thirds": 73.6 },
+        { "frame": 96, "intent": "emotion", "frameseeker": 92.9, "liu": 97.5, "thirds": 77.6 },
+        { "frame": 102, "intent": "emotion", "frameseeker": 58, "liu": 97.6, "thirds": 92.8 },
+        { "frame": 118, "intent": "emotion", "frameseeker": 100, "liu": 97.8, "thirds": 91.7 },
+        { "frame": 126, "intent": "emotion", "frameseeker": 99, "liu": 99.8, "thirds": 92.7 },
+        { "frame": 134, "intent": "emotion", "frameseeker": 98.6, "liu": 26.3, "thirds": 29.7 }
+      ]
     },
     {
+      "id": "yubisaki-01",
       "title": {
         "en": "A Sign of Affection ep 1",
         "zh": "A Sign of Affection ep 1",
@@ -198,9 +324,27 @@
         "frameseeker": 97,
         "liu": 88,
         "thirds": 84
-      }
+      },
+      "results": [
+        { "frame": 16, "intent": "emotion", "frameseeker": 99.7, "liu": 88.3, "thirds": 87.8 },
+        { "frame": 26, "intent": "emotion", "frameseeker": 99.8, "liu": 31.1, "thirds": 74.2 },
+        { "frame": 28, "intent": "emotion", "frameseeker": 95.5, "liu": 88.2, "thirds": 84 },
+        { "frame": 37, "intent": "scale", "frameseeker": 90.3, "liu": 91.3, "thirds": 75.8 },
+        { "frame": 43, "intent": "emotion", "frameseeker": 84.3, "liu": 80, "thirds": 82.3 },
+        { "frame": 52, "intent": "emotion", "frameseeker": 94.8, "liu": 94.2, "thirds": 81.9 },
+        { "frame": 58, "intent": "emotion", "frameseeker": 99, "liu": 79.3, "thirds": 72.6 },
+        { "frame": 64, "intent": "emotion", "frameseeker": 95.5, "liu": 96.6, "thirds": 85.5 },
+        { "frame": 71, "intent": "emotion", "frameseeker": 90, "liu": 99.7, "thirds": 96.7 },
+        { "frame": 74, "intent": "emotion", "frameseeker": 100, "liu": 63.4, "thirds": 86.4 },
+        { "frame": 86, "intent": "emotion", "frameseeker": 99.5, "liu": 26.3, "thirds": 58.2 },
+        { "frame": 87, "intent": "emotion", "frameseeker": 100, "liu": 30.9, "thirds": 40.6 },
+        { "frame": 97, "intent": "emotion", "frameseeker": 97.3, "liu": 99.9, "thirds": 99.1 },
+        { "frame": 114, "intent": "emotion", "frameseeker": 97.5, "liu": 99.5, "thirds": 99.7 },
+        { "frame": 143, "intent": "emotion", "frameseeker": 99.2, "liu": 100, "thirds": 98 }
+      ]
     },
     {
+      "id": "greco-02",
       "title": {
         "en": "Gundam Reconguista in G ep 2",
         "zh": "Gundam Reconguista in G ep 2",
@@ -223,9 +367,27 @@
         "frameseeker": 98,
         "liu": 47,
         "thirds": 73
-      }
+      },
+      "results": [
+        { "frame": 13, "intent": "emotion", "frameseeker": 98.7, "liu": 21.2, "thirds": 84.9 },
+        { "frame": 16, "intent": "emotion", "frameseeker": 99.6, "liu": 99.7, "thirds": 86.5 },
+        { "frame": 21, "intent": "emotion", "frameseeker": 99, "liu": 58.2, "thirds": 64 },
+        { "frame": 24, "intent": "scale", "frameseeker": 72.3, "liu": 17.7, "thirds": 60.3 },
+        { "frame": 30, "intent": "emotion", "frameseeker": 99.2, "liu": 37.1, "thirds": 85.6 },
+        { "frame": 32, "intent": "emotion", "frameseeker": 86.8, "liu": 23.1, "thirds": 26 },
+        { "frame": 37, "intent": "emotion", "frameseeker": 99.3, "liu": 55.5, "thirds": 56.6 },
+        { "frame": 39, "intent": "emotion", "frameseeker": 96.9, "liu": 82.7, "thirds": 73 },
+        { "frame": 51, "intent": "emotion", "frameseeker": 89.7, "liu": 16.6, "thirds": 13.2 },
+        { "frame": 62, "intent": "emotion", "frameseeker": 97.7, "liu": 79.2, "thirds": 69.6 },
+        { "frame": 66, "intent": "emotion", "frameseeker": 77.7, "liu": 92.8, "thirds": 95.1 },
+        { "frame": 79, "intent": "action", "frameseeker": 83.1, "liu": 47.1, "thirds": 82.7 },
+        { "frame": 88, "intent": "emotion", "frameseeker": 99.3, "liu": 40, "thirds": 73.3 },
+        { "frame": 106, "intent": "emotion", "frameseeker": 100, "liu": 93.5, "thirds": 97.9 },
+        { "frame": 135, "intent": "emotion", "frameseeker": 96.9, "liu": 32.2, "thirds": 32.2 }
+      ]
     },
     {
+      "id": "shanfro-01",
       "title": {
         "en": "Shangri-La Frontier ep 1",
         "zh": "Shangri-La Frontier ep 1",
@@ -248,7 +410,24 @@
         "frameseeker": 89,
         "liu": 48,
         "thirds": 66
-      }
+      },
+      "results": [
+        { "frame": 10, "intent": "emotion", "frameseeker": 89.4, "liu": 67.7, "thirds": 63.6 },
+        { "frame": 29, "intent": "emotion", "frameseeker": 99.6, "liu": 65.3, "thirds": 59.1 },
+        { "frame": 30, "intent": "scale", "frameseeker": 88.4, "liu": 27.5, "thirds": 67.2 },
+        { "frame": 33, "intent": "emotion", "frameseeker": 98.1, "liu": 94.2, "thirds": 87.2 },
+        { "frame": 37, "intent": "emotion", "frameseeker": 99.3, "liu": 100, "thirds": 95.8 },
+        { "frame": 38, "intent": "scale", "frameseeker": 83.7, "liu": 11.4, "thirds": 71.2 },
+        { "frame": 46, "intent": "emotion", "frameseeker": 98, "liu": 38.7, "thirds": 70.1 },
+        { "frame": 48, "intent": "emotion", "frameseeker": 61.1, "liu": 5.3, "thirds": 16.6 },
+        { "frame": 53, "intent": "emotion", "frameseeker": 88.2, "liu": 41.6, "thirds": 75.6 },
+        { "frame": 61, "intent": "emotion", "frameseeker": 99.5, "liu": 6.4, "thirds": 10.2 },
+        { "frame": 62, "intent": "emotion", "frameseeker": 87.1, "liu": 8.6, "thirds": 7.9 },
+        { "frame": 89, "intent": "scale", "frameseeker": 98.2, "liu": 54.4, "thirds": 65.6 },
+        { "frame": 108, "intent": "action", "frameseeker": 99.6, "liu": 47.9, "thirds": 56.5 },
+        { "frame": 121, "intent": "action", "frameseeker": 86.6, "liu": 60.8, "thirds": 59.4 },
+        { "frame": 137, "intent": "action", "frameseeker": 86.1, "liu": 90.1, "thirds": 86.9 }
+      ]
     }
   ]
 }

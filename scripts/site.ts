@@ -7,6 +7,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { posix, resolve } from 'node:path';
 import MarkdownIt from 'markdown-it';
 import katex from '@vscode/markdown-it-katex';
+import { build } from 'esbuild';
 import { LANGS, REPORTS, heldOut, readReports, type Lang } from './docs.ts';
 
 const REPO = 'https://github.com/TaihouKai/FrameSeeker';
@@ -17,6 +18,9 @@ const NAME: Record<Lang, string> = { en: 'English', zh: '中文', ja: '日本語
 /** the words of the page itself (not of the report), by language */
 const UI: Record<Lang, Record<string, string>> = {
   en: {
+    shotsTitle: 'Every held-out shot', shotsNote: 'One dot a shot: the percentile of the director\'s camera among the random valid cameras. The shaded band is the top 5%, counted at the right; the scale is stretched above 90%, where most shots are.',
+    objective: 'Scored by', kind: 'Shots', kind_all: 'All', kind_emotion: 'Emotion', kind_scale: 'Scale', kind_action: 'Action', top5zone: 'top 5%',
+    notKept: 'per-shot results were not kept for this episode',
     contents: 'Contents', source: 'Source on GitHub', top5: 'In the top 5%', median: 'Median percentile', all: 'All episodes', chance: 'chance',
     chartTitle: 'Where the director\'s camera ranks, by held-out episode', metric: 'Measure',
     top5Note: 'Share of an episode\'s shots whose director\'s camera is in the top 5% of the candidates.',
@@ -24,6 +28,9 @@ const UI: Record<Lang, Record<string, string>> = {
     fs: 'FrameSeeker', liu: 'Liu et al. 2010', thirds: 'Rule of thirds', shots: 'shots',
   },
   zh: {
+    shotsTitle: '每一个留出镜头', shotsNote: '一个点是一个镜头：导演机位在随机有效机位中的百分位。阴影带是前 5%，右侧是其中的镜头数；90% 以上的刻度被拉宽了，因为大多数镜头在那里。',
+    objective: '评分方式', kind: '镜头', kind_all: '全部', kind_emotion: '情绪', kind_scale: '尺度', kind_action: '动作', top5zone: '前 5%',
+    notKept: '这一集没有保存逐镜头结果',
     contents: '目录', source: 'GitHub 上的源码', top5: '进入前 5%', median: '百分位中位数', all: '全部各集', chance: '随机',
     chartTitle: '导演机位的排名，按留出集', metric: '指标',
     top5Note: '一集的镜头中，导演机位排进候选机位前 5% 的比例。',
@@ -31,6 +38,9 @@ const UI: Record<Lang, Record<string, string>> = {
     fs: 'FrameSeeker', liu: 'Liu 等 2010', thirds: '三分法', shots: '个镜头',
   },
   ja: {
+    shotsTitle: 'ホールドアウトの全ショット', shotsNote: '点ひとつがショットひとつ：有効なランダムカメラのなかでの演出家のカメラのパーセンタイル。網かけの帯が上位 5% で、右の数はそこに入ったショット数。ほとんどのショットが集まる 90% より上は目盛りを広げてある。',
+    objective: 'スコア', kind: 'ショット', kind_all: 'すべて', kind_emotion: '感情', kind_scale: 'スケール', kind_action: 'アクション', top5zone: '上位 5%',
+    notKept: 'この話のショットごとの結果は残っていない',
     contents: '目次', source: 'GitHub のソース', top5: '上位 5% に入る', median: 'パーセンタイル中央値', all: '全話', chance: '偶然',
     chartTitle: '演出家のカメラの順位（ホールドアウトの話ごと）', metric: '指標',
     top5Note: '各話のショットのうち、演出家のカメラが候補の上位 5% に入った割合。',
@@ -63,7 +73,7 @@ function render(lang: Lang, source: string): string {
   };
   // links: the other languages are this page; other files of the repository are on GitHub
   md.renderer.rules.link_open = (tokens, i, options, _env, self) => {
-    const href = tokens[i].attrGet('href')!;
+    const href = String(tokens[i].attrGet('href'));
     const other = LANGS.find((l) => posix.basename(REPORTS[l]) === href);
     if (other) { tokens[i].attrSet('href', `?lang=${other}`); tokens[i].attrSet('data-lang', other); }
     else if (!/^(#|[a-z]+:)/i.test(href)) tokens[i].attrSet('href', `${REPO}/blob/main/${posix.normalize(posix.join('docs', href))}`);
@@ -71,9 +81,12 @@ function render(lang: Lang, source: string): string {
   };
 
   // the chart goes under the table it draws
-  const withChart = source.replace(/(<!-- gen:heldout-episodes -->[\s\S]*?<!-- \/gen -->)/, '$1\n\n<div class="chart" data-chart="heldout"></div>\n');
+  const withChart = source.replace(/(<!-- gen:heldout-episodes -->[\s\S]*?<!-- \/gen -->)/, '$1\n\n<div class="chart" data-chart="heldout"></div>\n\n<div class="chart" data-chart="shots"></div>\n');
   if (withChart === source) throw new Error(`${REPORTS[lang]}: no held-out table to put the chart under`);
-  return md.render(withChart);
+  // the scorer to try, at the end of the section that defines it
+  const withDemo = withChart.replace(/^### 3\.3 /m, '<div class="chart demo" data-demo></div>\n\n$&');
+  if (withDemo === withChart) throw new Error(`${REPORTS[lang]}: no §3.3 to put the scorer before`);
+  return md.render(withDemo);
 }
 
 const texts = readReports();
@@ -111,6 +124,7 @@ ${articles}
 <script>
 ${readFileSync(resolve('scripts/site/page.js'), 'utf8')}
 </script>
+<script src="demo.js" defer></script>
 </body>
 </html>
 `;
@@ -126,4 +140,16 @@ mkdirSync(resolve(OUT, 'katex'));
 cpSync(resolve('node_modules/katex/dist/katex.min.css'), resolve(OUT, 'katex/katex.min.css'));
 cpSync(resolve('node_modules/katex/dist/fonts'), resolve(OUT, 'katex/fonts'), { recursive: true, filter: (f) => !/\.(ttf|woff)$/.test(f) });
 cpSync(resolve('node_modules/mermaid/dist/mermaid.min.js'), resolve(OUT, 'mermaid.min.js'));
+// the scorer for the page: src/camera and src/scene as they are. The language-model client in src/scene is never
+// called there, nor is the PNG writer: the Node functions they import are replaced by ones that do
+// nothing (a new one imported under src/ fails this build until it is named here).
+const NO_NODE = `export const homedir = () => '', join = () => '', existsSync = () => false, readFileSync = () => '', deflateSync = () => new Uint8Array(), inflateSync = () => new Uint8Array();`;
+const demo = await build({
+  entryPoints: [resolve('scripts/site/demo.ts')], outfile: resolve(OUT, 'demo.js'), bundle: true, format: 'iife', minify: true, target: 'es2022', metafile: true,
+  plugins: [{ name: 'no-node', setup(b) {
+    b.onResolve({ filter: /^node:/ }, (a) => ({ path: a.path, namespace: 'no-node' }));
+    b.onLoad({ filter: /.*/, namespace: 'no-node' }, () => ({ contents: NO_NODE, loader: 'js' }));
+  } }],
+});
+console.log(`site/demo.js: ${(Object.values(demo.metafile.outputs)[0].bytes / 1024).toFixed(0)} KB`);
 console.log(`site/index.html: ${(page.length / 1024).toFixed(0)} KB, ${figures.size} figures`);

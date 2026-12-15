@@ -13,6 +13,7 @@ export const REPORTS: Record<Lang, string> = { en: 'docs/RESEARCH.md', zh: 'docs
 export const LANGS = Object.keys(REPORTS) as Lang[];
 
 interface Episode {
+  id: string;
   title: Record<Lang, string>; studio: Record<Lang, string>;
   /** the commit the scorer was frozen at when the episode was scored */
   commit: string;
@@ -22,6 +23,11 @@ interface Episode {
   top3: number;
   /** median percentile of the director's camera, by objective */
   median: { frameseeker: number; liu: number; thirds: number };
+  /**
+   * every shot: the sampled frame's number (one every 10 s), the scene's rough shot type as annotated, and the
+   * percentile (0–100) of the director's camera by each objective; null where the per-shot result was not kept
+   */
+  results: { frame: number; intent: string; frameseeker: number; liu: number | null; thirds: number | null }[];
 }
 export interface HeldOut { episodes: Episode[] }
 export const heldOut = (): HeldOut => JSON.parse(readFileSync(resolve('docs/data/heldout.json'), 'utf8'));

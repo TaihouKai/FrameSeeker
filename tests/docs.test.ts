@@ -30,4 +30,15 @@ describe('docs: the research report in three languages', () => {
     const shots = data.episodes.reduce((n, e) => n + e.shots, 0), top = data.episodes.reduce((n, e) => n + e.top5.frameseeker, 0);
     expect(generated('en', data)['heldout-summary']).toContain(`**${top} / ${shots} shots (${Math.round((100 * top) / shots)}%)**`);
   });
+
+  it('DC6 the counts in the tables are the counts of the per-shot results', () => {
+    for (const e of heldOut().episodes) {
+      expect(e.results.length, e.id).toBe(e.shots);
+      for (const k of ['frameseeker', 'liu', 'thirds'] as const) {
+        // the first four episodes' per-shot results by Liu et al.'s score were not kept, only their counts
+        if (e.results.some((s) => s[k] === null)) continue;
+        expect(e.results.filter((s) => s[k]! >= 95).length, `${e.id} ${k}`).toBe(e.top5[k]);
+      }
+    }
+  });
 });

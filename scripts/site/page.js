@@ -41,6 +41,7 @@
     try { localStorage.setItem('lang', lang); } catch {}
     buildToc();
     drawCharts();
+    drawShots();
     if (at) {
       // the three reports have the same headings in the same order (tests/docs.test.ts), so the place carries over
       const hs = headings(lang), top = hs[at.i].getBoundingClientRect().top;
@@ -48,6 +49,7 @@
       scrollBy(0, top + at.into * (end - top) - 80);
     }
     drawDiagrams();
+    document.dispatchEvent(new CustomEvent('fs:lang', { detail: lang }));
   }
 
   document.addEventListener('click', (e) => {
@@ -192,6 +194,105 @@
       const c = el('span', 'chance', `${chance}% ${ui.chance}`); c.style.left = `${chance}%`;
       axis.append(c);
       rows.append(axis);
+    }
+  }
+
+  // ---- every held-out shot: one dot a shot at its percentile, one row an episode
+  let objective = 'frameseeker', kind = 'all';
+  const KINDS = ['all', 'emotion', 'scale', 'action'];
+  const clock = (frame) => { const t = frame * 10; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  const pct = (x) => (x == null ? '–' : `${x}%`);
+  // most shots are above 90%, so that tenth of the scale takes STRETCH of the width (the axis says so)
+  const KNEE = 90, STRETCH = 45;
+  const across = (p) => (p <= KNEE ? (p / KNEE) * (100 - STRETCH) : 100 - STRETCH + ((p - KNEE) / (100 - KNEE)) * STRETCH);
+
+  function drawShots() {
+    for (const box of articles[lang].querySelectorAll('[data-chart="shots"]')) {
+      const ui = DATA.ui[lang];
+      const seg = (label, options, get, set) => {
+        const g = el('div', 'seg');
+        g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
+        for (const [value, text, cls] of options) {
+          const b = el('button');
+          b.type = 'button';
+          if (cls) b.append(el('span', `dot ${cls}`));
+          b.append(text);
+          b.setAttribute('aria-pressed', String(get() === value));
+          b.onclick = () => { set(value); for (const o of g.children) o.setAttribute('aria-pressed', String(o === b)); place(box, true); };
+          g.append(b);
+        }
+        return g;
+      };
+      const head = el('div', 'head');
+      head.append(
+        seg(ui.objective, SERIES.map(([k, name, cls]) => [k, ui[name], cls]), () => objective, (v) => { objective = v; }),
+        seg(ui.kind, KINDS.map((k) => [k, ui[`kind_${k}`]]), () => kind, (v) => { kind = v; }),
+      );
+      const rows = el('div', 'rows shots');
+      for (const e of DATA.heldout.episodes) {
+        const row = el('div', 'row'), track = el('div', 'track'), count = el('div', 'count');
+        row.append(el('div', 'label', e.title[lang]), track, count);
+        row.firstChild.title = e.title[lang];
+        track.style.setProperty('--knee', `${across(KNEE)}%`);
+        track.style.setProperty('--zone-w', `${100 - across(95)}%`);
+        track.append(el('span', 'knee'), el('span', 'none', ui.notKept));
+        for (const s of e.results) {
+          const d = el('span', 'dot');
+          d.tabIndex = 0;
+          const say = (x, y) => {
+            const u = DATA.ui[lang];
+            tip.replaceChildren(el('b', '', `${e.title[lang]} · ${clock(s.frame)}`), el('div', '', u[`kind_${s.intent}`] ?? ''),
+              ...SERIES.map(([k, name, cls]) => { const line = el('div', 'key'); line.append(el('span', `dot ${cls}`), el('span', '', u[name]), el('span', 'v', pct(s[k]))); return line; }));
+            tip.hidden = false;
+            const w = tip.offsetWidth, h = tip.offsetHeight;
+            tip.style.left = `${Math.min(innerWidth - w - 8, Math.max(8, x + 14))}px`;
+            tip.style.top = `${y + h + 22 > innerHeight ? y - h - 12 : y + 16}px`;
+          };
+          d.addEventListener('pointermove', (ev) => say(ev.clientX, ev.clientY));
+          d.addEventListener('pointerleave', () => { tip.hidden = true; });
+          d.addEventListener('focus', () => { const b = d.getBoundingClientRect(); say(b.left, b.bottom); });
+          d.addEventListener('blur', () => { tip.hidden = true; });
+          d._shot = s;
+          track.append(d);
+        }
+        row._episode = e;
+        rows.append(row);
+      }
+      const axis = el('div', 'axis');
+      for (const t of [0, 30, 60, 90, 95, 100]) { const sp = el('span', t === 100 ? 'end' : '', `${t}%`); sp.style.left = `${across(t)}%`; axis.append(sp); }
+      rows.append(axis);
+      box.replaceChildren(el('h4', '', ui.shotsTitle), el('p', 'note', ui.shotsNote), head, rows);
+      place(box, false);
+      if (!box._watched) { box._watched = true; new ResizeObserver(() => { if (box.isConnected && !box.closest('[hidden]')) place(box, false); }).observe(box); }
+    }
+
+    /** the dots of every row at their percentile; those that would overlap are stacked away from the middle */
+    function place(box, moving) {
+      const SIZE = 9;
+      box.querySelector('.rows').classList.toggle('still', !moving);
+      const cls = SERIES.find(([k]) => k === objective)[2];
+      for (const row of box.querySelectorAll('.row')) {
+        const track = row.querySelector('.track'), width = track.clientWidth, e = row._episode;
+        const dots = [...track.querySelectorAll('.dot')];
+        const known = dots.filter((d) => d._shot[objective] != null);
+        track.classList.toggle('empty', !known.length);
+        const placed = [];
+        for (const d of [...known].sort((a, b) => a._shot[objective] - b._shot[objective])) {
+          const x = (across(d._shot[objective]) / 100) * width;
+          let level = 0;
+          // levels 0, 1, -1, 2, -2, …: the first one free at this x
+          for (let n = 0; ; n++) { level = n === 0 ? 0 : n % 2 ? (n + 1) / 2 : -n / 2; if (!placed.some((q) => q.level === level && Math.abs(q.x - x) < SIZE)) break; }
+          placed.push({ x, level });
+          d.className = `dot ${cls}`;
+          d.style.left = `${across(d._shot[objective])}%`;
+          d.style.top = `calc(50% + ${level * SIZE}px)`;
+          d.style.opacity = kind === 'all' || d._shot.intent === kind ? '' : '0.13';
+          d.hidden = false;
+        }
+        for (const d of dots) if (!known.includes(d)) d.hidden = true;
+        const counted = known.filter((d) => kind === 'all' || d._shot.intent === kind);
+        row.querySelector('.count').textContent = known.length ? `${counted.filter((d) => d._shot[objective] >= 95).length} / ${counted.length}` : '';
+      }
     }
   }
 
