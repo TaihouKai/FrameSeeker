@@ -17,6 +17,9 @@ How it decides, and how well it matches what directors do, is in the research wr
 director's own camera lands in FrameSeeker's top 5% for 58% of shots, against 13% for a published composition score
 and 5% by chance.
 
+**[Read it as a page, and try the scorer in your browser →](https://taihoukai.github.io/FrameSeeker/)**
+(English · 中文 · 日本語; move a camera on a gray-box stage and watch every term of the score change.)
+
 ## What you get
 
 For every picture of a story (or every camera of a scene):
